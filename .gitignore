@@ -1,0 +1,48 @@
+# Byte-compiled / virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Environment variables & secrets (NEVER commit credentials)
+.env
+.env.local
+.env.*.local
+
+# Upstream Petrobras 3W clone & full raw/processed Parquet data (~1.85 GB)
+# Use scripts/setup_3w_resources.ps1 to download/link locally
+external/petrobras-3w/
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Academic PDFs (copyright / size protection; cataloged in docs/literature_guide.md)
+docs/references/academic_pdfs/**/*.pdf
+
+# Trained model binaries & experiment runs
+models/*.pkl
+models/*.joblib
+models/*.txt
+models/*.onnx
+models/*.pt
+mlruns/
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Frontend build & dependencies
+frontend/node_modules/
+frontend/dist/
+
+# OS / IDE artifacts
+.DS_Store
+Thumbs.db

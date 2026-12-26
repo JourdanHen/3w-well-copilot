@@ -1,0 +1,174 @@
+# Roteiro e Acompanhamento do Projeto — 3W Well Copilot (`M0` → `M6`)
+
+> Documento vivo de acompanhamento técnico, validação de etapas (*Exit Gates*) e definição final do entregável (**Definition of Done**) do projeto **3W Well Copilot**.
+>
+> **Regra de manutenção:** Ao concluir um marco, marque os checkboxes `[x]`, atualize o status na tabela de **Onde Estamos Agora** e registre uma linha no **Diário de Progresso**.
+
+---
+
+## Onde Estamos Agora
+
+- **Posição Atual:** `M0 Concluído` (Fundação, arquitetura extensível `0..9`, base Petrobras 3W v2.0.0 local, SOPs iniciais, 24 sínteses acadêmicas em `.md` e repositório GitHub)
+- **Próxima Etapa Imediata:** **`M1` — Ambiente Python 3.12 (`uv`), Split *Anti-Leakage* por Poço e Motor de Replay `1 Hz` (Camada 1)**
+- **Repositório Oficial:** [github.com/JourdanHen/3w-well-copilot](https://github.com/JourdanHen/3w-well-copilot)
+
+| Marco | Etapa | Status | Progresso | Entregável-Chave |
+| :---: | :--- | :---: | :---: | :--- |
+| **`M0`** | Fundação, Base 3W v2.0.0, Docs `.md` e GitHub | ✅ Concluído | `100%` | Estrutura extensível, `events_registry.yaml`, 5 SOPs, 24 `.md` acadêmicos, repo `main` |
+| **`M1`** | Ambiente Python (`uv`), EDA, Split e Replay `1 Hz` | 🔜 Próxima Etapa | `0%` | `.venv` Python 3.12, `loader.py`, `splitter.py`, `stream.py` + testes |
+| **`M2`** | Limpeza *Valve-Aware*, Features e `LightGBM` + `TreeSHAP` | ⏳ Planejado | `0%` | `health.py`, `features.py`, `classifier.py`, `explainer.py`, `metrics_report.json` |
+| **`M3`** | Gate de Alarme `ISA-18.2` & Guarda *Open-World* | ⏳ Planejado | `0%` | `alarm_gate.py` (*k-de-n*, histerese, *cooldown*, entropia) + testes |
+| **`M4`** | Hybrid RAG (`BM25 + Dense`) e Agente de Diagnóstico | ⏳ Planejado | `0%` | `rag.py`, `tools.py`, `copilot.py`, `golden_scenarios.json` + evals |
+| **`M5`** | API Streaming (`FastAPI`) e UI Sala de Controle (`React`) | ⏳ Planejado | `0%` | `api/app.py` (SSE/WS) + `frontend/` React/TS/Vite/Tailwind |
+| **`M6`** | Hardening, CI, Demo Visual e Expansão (`4, 5, 6, 7, 9`) | ⏳ Planejado | `0%` | `.github/workflows/ci.yml`, GIF/vídeo no `README.md`, Fases 2 e 3 prontas |
+
+---
+
+## 1. Definição Final do Entregável do Projeto (*Definition of Done*)
+
+O **3W Well Copilot** será considerado concluído (versão `v1.0.0` do MVP escalável) quando os **5 pilares abaixo** estiverem integrados, testados automaticamente e demonstráveis ponta a ponta a partir de um único clone do repositório:
+
+1. **Simulador de Telemetria Reprodutível (`Camada 1` — `src/well_copilot/replay/`):**
+   - Streaming **estritamente causal** a `1 Hz` (com multiplicador configurável `1x..60x`, *pause/resume* e *seek*) sobre arquivos `.parquet` reais/simulados do 3W Dataset v2.0.0.
+   - Emissão contínua de janelas deslizantes (`180 s`, passo `15 s`) garantindo **zero *look-ahead*** (nenhum dado futuro vaza para a janela atual).
+2. **Motor Matemático Auditado + XAI (`Camada 2A` — `src/well_copilot/detection/`):**
+   - Limpeza *valve-aware* (separando as **18 variáveis físicas contínuas** dos **9 estados discretos `ESTADO-*`** — zero falso-positivo de *frozen sensor* em válvulas).
+   - Extração de atributos estatísticos, derivadas temporais ($\Delta/\Delta t$) e coeficientes *wavelet* sobre a janela deslizante.
+   - Classificador `LightGBM` benchmarked lado a lado contra `Random Forest` (baseline Marins et al.) e `XGBoost`, usando *split anti-leakage* agrupado por poço/instância e estratégia *Sim-to-Real* (crítica para a Classe `1` — BSW).
+   - Explicabilidade local exata via **TreeSHAP** retornando os *top-5* sensores/atributos que sustentaram a predição + $\Delta$ físico na janela.
+   - Relatório versionável `models/metrics_report.json` reportando `Macro-F1` (em teste 100% Real `WELL-*` e Misto), matriz de confusão, **Lead Time de detecção precoce** na fase transiente (`classe + 100`), métricas suaves **SoftED** e latência média `< 15 ms/janela`.
+3. **Gate de Alarme `ISA-18.2` & Guarda *Open-World* (`Camada 2B`):**
+   - Máquina de estados com confirmação *k-de-n* (`3` em `5` janelas consecutivas), histerese e *cooldown* (`60 s`), eliminando *alarm chattering* e chamadas redundantes ao LLM.
+   - Guarda de entropia probabilística sinalizando **`Anomalia Não Catalogada (Open-World)`** sempre que o poço desviar da Classe `0` sem classe conhecida dominante (proteção essencial enquanto o escopo está no MVP `0, 1, 2, 3, 8`).
+4. **Copiloto Agêntico + Hybrid RAG Zero-Alucinação (`Camada 3` — `src/well_copilot/agent/`):**
+   - Índice híbrido (**`BM25` + busca vetorial densa**) sobre `knowledge_base/sops/` com *chunking* estruturado por seção e metadados (`event_class`, `primary_tags`).
+   - *Single Agent + Tool Calling* tipado (`Pydantic v2`) retornando `CopilotDiagnosis` com **`100%` de citações verificáveis** (`[SOP-0X §Y.Z]`), travas de segurança obrigatórias (DHSV $\Delta P$ em `SOP-02 §3.2` e efeito projétil em hidrato em `SOP-08 §3.2`) e **modo *fallback* determinístico offline** quando não houver chave de API.
+5. **Aplicação Web de Sala de Controle & Pacote de Portfólio (`Camada 4` — `src/well_copilot/api/` + `frontend/`):**
+   - Backend `FastAPI` (SSE/WebSocket) + Frontend `React + TypeScript + Vite + Tailwind CSS` (paleta operacional limpa pessoal, sem cores corporativas de terceiros).
+   - Visualização sincronizada das curvas a `1 Hz`, faixa de transição transiente vs. detecção confirmada, status de integridade dos sensores, barras `TreeSHAP` e card estruturado do Copiloto com citações dos SOPs.
+   - Suíte `pytest` + `ruff` passando verde em CI e GIF/vídeo curto de demonstração no `README.md`.
+
+---
+
+## 2. Roteiro Passo a Passo (`M0` → `M6`) e Critérios de Validação
+
+### `M0` — Fundação, Arquitetura Extensível, Base 3W v2.0.0 e Acervo em `.md` ✅ Concluído
+
+- [x] Definir arquitetura em 4 camadas + Gate `ISA-18.2` + `TreeSHAP` + *Open-World Guard* em [`docs/project_definition.md`](project_definition.md).
+- [x] Criar catálogo declarativo extensível [`configs/events_registry.yaml`](../configs/events_registry.yaml) com todas as 10 classes (`0..9` + transientes `+100`) e loader tipado [`src/well_copilot/registry.py`](../src/well_copilot/registry.py).
+- [x] Definir contratos `Pydantic v2` entre camadas em [`src/well_copilot/schemas.py`](../src/well_copilot/schemas.py).
+- [x] Baixar e organizar localmente o **3W Dataset v2.0.0** (`2.228` arquivos `.parquet`, `1,85 GB`) em `data/raw/3w_v2/`, o **3W Toolkit v3.4.1** em `external/petrobras-3w/` e 5 amostras leves em `data/samples/`.
+- [x] Criar script reprodutível [`scripts/setup_3w_resources.ps1`](../scripts/setup_3w_resources.ps1) e `.gitignore` seguro (zero binários pesados ou PDFs no GitHub).
+- [x] Criar SOPs iniciais do RAG (`SOP-00`, `SOP-01`, `SOP-02`, `SOP-03`, `SOP-08`) + `_TEMPLATE-SOP-Nova-Classe.md` em `knowledge_base/sops/`.
+- [x] Baixar os **24 PDFs acadêmicos oficiais** (8 Teses, 9 Dissertações, 6 TCCs, 1 Monografia) e convertê-los em **24 arquivos `.md` estruturados** via subagentes em [`docs/references/academic_md/`](references/academic_md/README.md).
+- [x] Criar este roteiro vivo ([`docs/PROJECT_ROADMAP.md`](PROJECT_ROADMAP.md)).
+- [x] Configurar remoto e subir o commit inicial para `https://github.com/JourdanHen/3w-well-copilot.git`.
+
+**Como validar `M0`:**
+- `Get-ChildItem docs/references/academic_md/*.md` lista 25 arquivos (`README.md` + 24 sínteses estruturadas).
+- `git status` limpo em `main` rastreando `origin/main` sem `.pdf`, sem `data/raw/3w_v2/` e sem `external/petrobras-3w/`.
+
+---
+
+### `M1` — Ambiente Python 3.12 (`uv`), EDA Dirigida, Split *Anti-Leakage* e Replay `1 Hz` (Camada 1) 🔜 Próxima Etapa
+
+- [ ] Provisionar ambiente virtual Python `3.12` com `uv` (`uv venv --python 3.12 .venv` + instalação editável `.[agent,viz,dev]` + `external/petrobras-3w`).
+- [ ] Rodar `pytest tests/test_registry.py` verde pela primeira vez.
+- [ ] Criar `notebooks/01_eda_3w_v2.ipynb` validando taxa de `NaN`, sensores contínuos vs. `ESTADO-*`, distribuição de duração e presença de transientes (`101, 102, 108`) nas classes do MVP.
+- [ ] Implementar `src/well_copilot/replay/loader.py` (leitura de metadados, origem `WELL`/`SIMULATED`/`DRAWN` e normalização de rótulos).
+- [ ] Implementar `src/well_copilot/replay/splitter.py` (*split* estrito por arquivo/poço-evento + modo *Sim-to-Real*).
+- [ ] Implementar `src/well_copilot/replay/stream.py` (gerador causal de janelas deslizantes `180 s` / passo `15 s` com controle de velocidade).
+- [ ] Criar `tests/test_replay_and_split.py`.
+
+**Critério de Validação (*Exit Gate* `M1`):**
+- `pytest tests/test_replay_and_split.py` passa provando **interseção zero** de arquivos e de pares `(well_id, event_class)` entre treino e teste.
+- *Smoke test* do `stream.py` percorre as 5 amostras de `data/samples/` (`0, 1, 2, 3, 8`) emitindo timestamps estritamente crescentes e zero *look-ahead*.
+
+**Próxima etapa após `M1`:** `M2`.
+
+---
+
+### `M2` — Limpeza *Valve-Aware*, Extração de Features e `LightGBM` + `TreeSHAP` (Camada 2A)
+
+- [ ] Implementar `src/well_copilot/detection/health.py` (checagem *valve-aware*: variância zero em `60 s` e `% NaN > 30%` apenas nos 18 canais contínuos; nunca acusar *frozen sensor* nas 9 válvulas `ESTADO-*`).
+- [ ] Implementar `src/well_copilot/detection/features.py` (estatísticas móveis, inclinação linear, taxa de variação, gradientes físicos ex.: `P-PDG - P-TPT`, `P-TPT - P-MON-CKP`, e energia *wavelet* via `PyWavelets`).
+- [ ] Implementar `src/well_copilot/detection/classifier.py` (interface unificada para `RandomForest`, `LightGBM` e `XGBoost` parametrizada por `events_registry.yaml`).
+- [ ] Implementar `src/well_copilot/detection/explainer.py` (extração `TreeSHAP` dos *top-5* `FeatureContribution` + valor atual e $\Delta$ físico na janela).
+- [ ] Criar `scripts/train_detector.py` e `notebooks/02_feature_engineering_and_split.ipynb` + `notebooks/03_ml_benchmark_and_shap.ipynb`.
+- [ ] Salvar artefatos em `models/` e relatório comparativo `models/metrics_report.json`.
+
+**Critério de Validação (*Exit Gate* `M2`):**
+- Testes unitários comprovam **zero falso *frozen sensor*** em instâncias com `ESTADO-DHSV = 1.0` constante.
+- `models/metrics_report.json` reporta separadamente teste **100% Real (`WELL-*`)** e **Misto**, incluindo `Macro-F1`, **Lead Time** no período transiente (`101, 102, 108`), métricas **SoftED** e latência `< 15 ms/janela`.
+- Inspeção `TreeSHAP` confirma coerência física nos 4 eventos (ex.: `ESTADO-DHSV`/`P-PDG`/`P-TPT` dominando Classe `2`; divergência `P-TPT` vs `P-MON-CKP` e `T-*` dominando Classe `8`).
+
+**Próxima etapa após `M2`:** `M3`.
+
+---
+
+### `M3` — Máquina de Estados de Alarme `ISA-18.2` & Guarda *Open-World* (Camada 2B)
+
+- [ ] Implementar `src/well_copilot/detection/alarm_gate.py` (confirmação *k-de-n* `[3, 5]`, limiar `min_confidence: 0.70`, histerese de retorno ao normal, `cooldown_seconds: 60` e entropia máxima `open_world_max_entropy: 1.35`).
+- [ ] Integrar saída de `classifier.py` + `health.py` + `explainer.py` + `alarm_gate.py` emitindo o contrato `DetectionResult` completo.
+- [ ] Criar `tests/test_alarm_gate.py`.
+
+**Critério de Validação (*Exit Gate* `M3`):**
+- Ruído/oscilação isolada (`0 -> 8 -> 0`) **não** confirma alarme nem dispara o Agente.
+- Anomalia sustentada (`3` de `5` janelas) confirma **exatamente 1 disparo** dentro da janela de *cooldown*.
+- Injeção de série de classe fora do MVP (ex.: Classe `4` ou `6` de `data/raw/3w_v2/`) com alta entropia probabilística aciona `is_open_world_unknown = True`.
+
+**Próxima etapa após `M3`:** `M4`.
+
+---
+
+### `M4` — Hybrid RAG (`BM25 + Dense`) sobre SOPs e Agente de Diagnóstico (Camada 3)
+
+- [ ] Implementar `src/well_copilot/agent/rag.py` (*chunking structure-aware* preservando `doc_id` e seções `§X.Y`, fusão RRF entre `BM25` exato para tags SCADA e busca vetorial densa + filtro de metadados por `event_class`).
+- [ ] Implementar `src/well_copilot/agent/tools.py` (`inspect_sensor_health`, `explain_shap_signature`, `retrieve_operational_sop`, `emit_diagnostic_report`).
+- [ ] Implementar `src/well_copilot/agent/copilot.py` (*Single Agent + Tool Calling* com validação estrita `CopilotDiagnosis`, *compliance guard* que rejeita recomendações sem `SOPCitation` e *fallback* determinístico offline sem chave de API).
+- [ ] Criar `evals/golden_scenarios.json`, `notebooks/04_rag_and_agent_eval.ipynb` e `tests/test_agent_rag.py`.
+
+**Critério de Validação (*Exit Gate* `M4`):**
+- `100%` dos cenários do *golden set* passam na validação `Pydantic v2` (`CopilotDiagnosis`).
+- `100%` das citações `SOPCitation` correspondem a seções reais existentes em `knowledge_base/sops/`.
+- Alertas críticos de segurança obrigatórios aparecem sempre na Classe `2` (`SOP-02 §3.2` — equalizar $\Delta P$ antes de reabrir DHSV) e Classe `8` (`SOP-08 §3.2` — risco de projétil em despressurização unilateral).
+- Modo offline (sem `GEMINI_API_KEY` / `OPENAI_API_KEY`) entrega laudo coerente e citado sem quebrar a execução.
+
+**Próxima etapa após `M4`:** `M5`.
+
+---
+
+### `M5` — API Streaming (`FastAPI`) e Painel de Sala de Controle (`React + Vite + Tailwind`) (Camada 4)
+
+- [ ] Implementar `src/well_copilot/api/app.py` (endpoints para listar cenários/poços, configurar replay/velocidade, stream SSE/WebSocket de `1 Hz`, consulta de laudos e healthcheck).
+- [ ] Construir `frontend/` (`React + TypeScript + Vite + Tailwind CSS`, paleta operacional escura/limpa pessoal):
+  - Seletor de poço/cenário (incluindo 1 exemplo real de cada classe do MVP).
+  - Controles de playback (`Play/Pause`, `1x / 10x / 60x`, *Reset*).
+  - Gráficos multivariados sincronizados (`P-PDG`, `P-TPT`, `P-MON-CKP`, `T-TPT`, `ESTADO-DHSV`, `ABER-CKP`) com faixa destacada de período transiente (`+100`) e linha vertical do instante de confirmação `ISA-18.2`.
+  - Indicadores *valve-aware* de saúde de sensores.
+  - Painel de barras `TreeSHAP` (top-5 drivers físicos).
+  - Card estruturado do Copiloto com badge de severidade, alertas de segurança destacados e citações clicáveis abrindo o trecho do SOP.
+
+**Critério de Validação (*Exit Gate* `M5`):**
+- Execução ponta a ponta ao vivo no navegador validando os 5 cenários do MVP (`0, 1, 2, 3, 8`): curva em tempo real → transiente → confirmação `ISA-18.2` → explicação `TreeSHAP` → card RAG com SOP citado.
+
+**Próxima etapa após `M5`:** `M6`.
+
+---
+
+### `M6` — Hardening, CI, Demo Visual e Expansão Plug-and-Play (Classes `4, 5, 6, 7, 9`)
+
+- [ ] Criar `.github/workflows/ci.yml` executando `ruff check` + `pytest` sobre `data/samples/` (sem depender do download de `1,85 GB`).
+- [ ] Gravar GIF/vídeo curto de demonstração da Sala de Controle e embedar no `README.md`.
+- [ ] Documentar guia prático de ativação das classes restantes em [`configs/events_registry.yaml`](../configs/events_registry.yaml):
+  - **Fase 2 (*Flow Assurance*):** `+ 4` (Instabilidade), `+ 6` (Restrição Rápida no PCK), `+ 7` (Incrustação no PCK), `+ 9` (Hidrato na Linha de Serviço).
+  - **Fase 3 (Cobertura Total 3W):** `+ 5` (Perda Rápida de Produtividade) + calibração final do detector *Open-World*.
+- [ ] Re-executar benchmark completo `0..9` e publicar release `v1.0.0` (MVP) e `v2.0.0` (10 classes).
+
+---
+
+## 3. Diário de Progresso (*Changelog Interno de Marcos*)
+
+| Data | Marco | Resumo do Avanço |
+| :---: | :---: | :--- |
+| `2026-12-26` | **`M0`** | Fundação concluída: arquitetura em 4 camadas + Gate `ISA-18.2`, catálogo extensível `0..9`, download local do 3W Dataset v2.0.0 (`1,85 GB`, `2.228` `.parquet`) e `ThreeWToolkit` v3.4.1, 5 SOPs iniciais + template, conversão paralela de 24 PDFs acadêmicos para `.md` em `docs/references/academic_md/`, criação deste roadmap e publicação inicial em `JourdanHen/3w-well-copilot`. |

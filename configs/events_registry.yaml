@@ -1,0 +1,208 @@
+# ==============================================================================
+# Catálogo Declarativo de Classes e Telemetria — Petrobras 3W Dataset v2.0.0
+# ==============================================================================
+# Para expandir o escopo do MVP para novas classes (4, 5, 6, 7, 9), basta alterar
+# `enabled: true` na classe desejada e adicionar o respectivo SOP em
+# `knowledge_base/sops/` — zero alteração estrutural no pipeline.
+
+dataset:
+  version: "2.0.0"
+  path: "data/raw/3w_v2"
+  sampling_rate_hz: 1.0
+  transient_offset: 100
+  window_seconds: 180
+  step_seconds: 15
+
+telemetry:
+  # 18 variáveis físicas contínuas (sujeitas a checagem de frozen sensor / IQR / NaN)
+  continuous_sensors:
+    - ABER-CKGL     # Abertura do gas lift choke [%]
+    - ABER-CKP      # Abertura do production choke (PCK) [%]
+    - P-ANULAR      # Pressão no anular do poço [Pa]
+    - P-JUS-BS      # Pressão a jusante da bomba de serviço [Pa]
+    - P-JUS-CKGL    # Pressão a jusante do GLCK [Pa]
+    - P-JUS-CKP     # Pressão a jusante do PCK [Pa]
+    - P-MON-CKGL    # Pressão a montante do GLCK [Pa]
+    - P-MON-CKP     # Pressão a montante do PCK [Pa]
+    - P-MON-SDV-P   # Pressão a montante da SDV de produção [Pa]
+    - P-PDG         # Pressão de fundo no PDG [Pa]
+    - PT-P          # Pressão na ANM a jusante da W1 [Pa]
+    - P-TPT         # Pressão na ANM no TPT [Pa]
+    - QBS           # Vazão na bomba de serviço [m3/s]
+    - QGL           # Vazão de gas lift [m3/s]
+    - T-JUS-CKP     # Temperatura a jusante do PCK [oC]
+    - T-MON-CKP     # Temperatura a montante do PCK [oC]
+    - T-PDG         # Temperatura de fundo no PDG [oC]
+    - T-TPT         # Temperatura na ANM no TPT [oC]
+
+  # 9 estados discretos de válvulas [0, 0.5, 1] — permanecem constantes legitimamente
+  # (NUNCA devem disparar falso-positivo de "sensor congelado" / valve-aware cleaning)
+  discrete_valve_states:
+    - ESTADO-DHSV   # Downhole Safety Valve
+    - ESTADO-M1     # Production Master Valve (PMV)
+    - ESTADO-M2     # Annulus Master Valve (AMV)
+    - ESTADO-PXO    # Pig-crossover Valve
+    - ESTADO-SDV-GL # Gas Lift Shutdown Valve
+    - ESTADO-SDV-P  # Production Shutdown Valve
+    - ESTADO-W1     # Production Wing Valve (PWV)
+    - ESTADO-W2     # Annulus Wing Valve (AWV)
+    - ESTADO-XO     # Crossover Valve
+
+# Gestão racionalizada de alarmes (inspirada na norma ISA-18.2)
+alarm_gate:
+  confirm_k_of_n: [3, 5]           # Exige 3 detecções em 5 janelas consecutivas para acionar o Agente LLM
+  min_confidence: 0.70             # Limiar mínimo de probabilidade calibrada da classe vencedora
+  open_world_max_entropy: 1.35     # Acima deste valor sem classe dominante -> "Anomalia Não Catalogada (Open-World)"
+  cooldown_seconds: 60             # Evita alarm flooding e chamadas repetidas ao LLM no mesmo evento
+
+# Catálogo Completo das 10 Classes do 3W Dataset v2.0.0 (0 a 9)
+events:
+  0:
+    key: NORMAL
+    name_en: "Normal Operation"
+    name_pt: "Operação Normal"
+    enabled: true
+    mvp_phase: 1
+    has_transient: false
+    transient_code: null
+    domain: "Normal"
+    default_severity: "NORMAL"
+    instances_v2: { real: 594, simulated: 0, drawn: 0, total: 594 }
+    primary_sensors: ["P-PDG", "T-PDG", "P-TPT", "T-TPT", "P-MON-CKP"]
+    physical_signature: "Estabilidade estacionária das pressões e temperaturas de fundo, ANM e superfície."
+    sop_file: null
+
+  1:
+    key: ABRUPT_INCREASE_OF_BSW
+    name_en: "Abrupt Increase of BSW"
+    name_pt: "Aumento Súbito de BSW"
+    enabled: true
+    mvp_phase: 1
+    has_transient: true
+    transient_code: 101
+    domain: "Reservoir / Flow Assurance"
+    default_severity: "MEDIUM"
+    instances_v2: { real: 4, simulated: 114, drawn: 10, total: 128 }
+    primary_sensors: ["P-PDG", "P-TPT", "T-TPT", "P-MON-CKP"]
+    physical_signature: "Aumento da densidade hidrostática da coluna por influxo de água, elevando o gradiente de pressão entre fundo (P-PDG) e cabeça/ANM (P-TPT)."
+    sop_file: "SOP-01-BSW-Abrupto.md"
+
+  2:
+    key: SPURIOUS_CLOSURE_OF_DHSV
+    name_en: "Spurious Closure of DHSV"
+    name_pt: "Fechamento Espúrio de DHSV"
+    enabled: true
+    mvp_phase: 1
+    has_transient: true
+    transient_code: 102
+    domain: "Well Integrity"
+    default_severity: "CRITICAL"
+    instances_v2: { real: 22, simulated: 90, drawn: 16, total: 128 }
+    primary_sensors: ["ESTADO-DHSV", "P-PDG", "P-TPT", "T-TPT", "P-MON-CKP"]
+    physical_signature: "Queda abrupta de pressão e temperatura a jusante da válvula (P-TPT, P-MON-CKP, T-TPT) combinada com pressurização (build-up) a montante no fundo (P-PDG)."
+    sop_file: "SOP-02-Fechamento-Espurio-DHSV.md"
+
+  3:
+    key: SEVERE_SLUGGING
+    name_en: "Severe Slugging"
+    name_pt: "Golfada Severa"
+    enabled: true
+    mvp_phase: 1
+    has_transient: false
+    transient_code: null
+    domain: "Flow Assurance"
+    default_severity: "HIGH"
+    instances_v2: { real: 32, simulated: 74, drawn: 0, total: 106 }
+    primary_sensors: ["P-TPT", "P-MON-CKP", "T-JUS-CKP", "P-PDG", "ABER-CKP"]
+    physical_signature: "Oscilações cíclicas periódicas de grande amplitude em pressão e temperatura na linha/riser (bloqueio líquido, compressão de gás, blowout e despressurização)."
+    sop_file: "SOP-03-Golfada-Severa.md"
+
+  4:
+    key: FLOW_INSTABILITY
+    name_en: "Flow Instability"
+    name_pt: "Instabilidade de Escoamento"
+    enabled: false
+    mvp_phase: 2
+    has_transient: false
+    transient_code: null
+    domain: "Flow Assurance"
+    default_severity: "MEDIUM"
+    instances_v2: { real: 343, simulated: 0, drawn: 0, total: 343 }
+    primary_sensors: ["P-TPT", "P-MON-CKP", "T-TPT", "QGL"]
+    physical_signature: "Flutuações irregulares não-periódicas de pressão e vazão (precursor potencial de golfada severa)."
+    sop_file: "SOP-04-Instabilidade-Escoamento.md"
+
+  5:
+    key: RAPID_PRODUCTIVITY_LOSS
+    name_en: "Rapid Productivity Loss"
+    name_pt: "Perda Rápida de Produtividade"
+    enabled: false
+    mvp_phase: 2
+    has_transient: true
+    transient_code: 105
+    domain: "Reservoir / Artificial Lift"
+    default_severity: "HIGH"
+    instances_v2: { real: 11, simulated: 439, drawn: 0, total: 450 }
+    primary_sensors: ["P-PDG", "P-TPT", "T-TPT", "P-MON-CKP"]
+    physical_signature: "Declínio rápido de vazão e pressão dinâmica sem atuação correspondente de válvulas de superfície."
+    sop_file: "SOP-05-Perda-Rapida-Produtividade.md"
+
+  6:
+    key: QUICK_RESTRICTION_IN_PCK
+    name_en: "Quick Restriction in PCK"
+    name_pt: "Restrição Rápida no Choke de Produção (PCK)"
+    enabled: false
+    mvp_phase: 2
+    has_transient: true
+    transient_code: 106
+    domain: "Flow Assurance / Surface Equipment"
+    default_severity: "HIGH"
+    instances_v2: { real: 6, simulated: 215, drawn: 0, total: 221 }
+    primary_sensors: ["P-MON-CKP", "P-JUS-CKP", "T-JUS-CKP", "ABER-CKP"]
+    physical_signature: "Aumento súbito do diferencial de pressão através do choke de produção (P-MON-CKP vs P-JUS-CKP) sem redução comandada em ABER-CKP."
+    sop_file: "SOP-06-Restricao-Rapida-PCK.md"
+
+  7:
+    key: SCALING_IN_PCK
+    name_en: "Scaling in PCK"
+    name_pt: "Incrustação no Choke de Produção (PCK)"
+    enabled: false
+    mvp_phase: 2
+    has_transient: true
+    transient_code: 107
+    domain: "Flow Assurance"
+    default_severity: "MEDIUM"
+    instances_v2: { real: 36, simulated: 0, drawn: 10, total: 46 }
+    primary_sensors: ["P-MON-CKP", "P-JUS-CKP", "ABER-CKP", "P-TPT"]
+    physical_signature: "Crescimento lento e progressivo da perda de carga no PCK por deposição mineral inorgânica."
+    sop_file: "SOP-07-Incrustacao-PCK.md"
+
+  8:
+    key: HYDRATE_IN_PRODUCTION_LINE
+    name_en: "Hydrate in Production Line"
+    name_pt: "Hidrato na Linha de Produção"
+    enabled: true
+    mvp_phase: 1
+    has_transient: true
+    transient_code: 108
+    domain: "Flow Assurance"
+    default_severity: "CRITICAL"
+    instances_v2: { real: 14, simulated: 81, drawn: 0, total: 95 }
+    primary_sensors: ["P-TPT", "T-TPT", "P-MON-CKP", "T-MON-CKP", "P-PDG"]
+    physical_signature: "Obstrução progressiva na linha submarina: elevação de pressão a montante do bloqueio (P-PDG / P-TPT) e queda de pressão/temperatura a jusante (efeito Joule-Thomson)."
+    sop_file: "SOP-08-Hidrato-Linha-Producao.md"
+
+  9:
+    key: HYDRATE_IN_SERVICE_LINE
+    name_en: "Hydrate in Service Line"
+    name_pt: "Hidrato na Linha de Serviço / Gas Lift"
+    enabled: false
+    mvp_phase: 2
+    has_transient: true
+    transient_code: 109
+    domain: "Flow Assurance / Artificial Lift"
+    default_severity: "HIGH"
+    instances_v2: { real: 57, simulated: 150, drawn: 0, total: 207 }
+    primary_sensors: ["P-ANULAR", "P-MON-CKGL", "P-JUS-CKGL", "QGL", "QBS"]
+    physical_signature: "Restrição na linha de serviço/gas lift: elevação de pressão de injeção a montante e queda de vazão QGL/pressão no anular."
+    sop_file: "SOP-09-Hidrato-Linha-Servico.md"
