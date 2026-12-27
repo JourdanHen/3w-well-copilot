@@ -36,11 +36,11 @@ const EVENT_LABELS_PT: Record<number, string> = {
 };
 
 const SEVERITY_BADGE: Record<SeverityLevel, string> = {
-  NORMAL: "bg-teal-500/15 text-teal-300 border-teal-500/40",
-  LOW: "bg-sky-500/15 text-sky-300 border-sky-500/40",
-  MEDIUM: "bg-amber-500/15 text-amber-300 border-amber-500/40",
-  HIGH: "bg-orange-500/20 text-orange-300 border-orange-500/40",
-  CRITICAL: "bg-rose-500/20 text-rose-300 border-rose-500/50",
+  NORMAL: "border-[#A7DFC1] bg-[#E8F5EE] text-[#006B35]",
+  LOW: "border-[#B6D9EE] bg-[#EBF5FB] text-[#006298]",
+  MEDIUM: "border-[#FDE08D] bg-[#FFF9E6] text-[#8A6100]",
+  HIGH: "border-orange-300 bg-orange-50 text-orange-800",
+  CRITICAL: "border-[#FECDCA] bg-[#FEF3F2] text-[#B42318]",
 };
 
 export const App: React.FC = () => {
@@ -78,8 +78,7 @@ export const App: React.FC = () => {
       .then((data) => {
         const list: ScenarioInfo[] = data.scenarios ?? [];
         setScenarios(list);
-        const preferred =
-          list.find((s) => s.event_class === 8) ?? list[0];
+        const preferred = list.find((s) => s.event_class === 8) ?? list[0];
         if (preferred) setSelectedScenarioId(preferred.scenario_id);
       })
       .catch(() => {});
@@ -201,30 +200,39 @@ export const App: React.FC = () => {
     ? Math.max(0.01, ...det.top_drivers.map((d) => Math.abs(d.shap_value)))
     : 1;
 
+  const isAnomalyDetected = Boolean(det && det.predicted_class !== 0);
+  const isAlarmActive = Boolean(latestTick?.alarm_state.is_alarm_active);
+  const isTransient = Boolean(latestTick?.ground_truth.is_transient);
+
   return (
-    <div className="min-h-screen bg-[#071018] text-slate-100">
-      {/* Top Control Room Header */}
-      <header className="border-b border-[#183044] bg-[#0a1622]/95 px-5 py-3.5 backdrop-blur-xs">
-        <div className="mx-auto flex max-w-[1540px] flex-wrap items-center justify-between gap-3">
+    <div className="min-h-screen bg-[#F4F7F6] text-[#121926]">
+      {/* Filete de Identidade Petrobras (Verde #008542 · Ouro #FDC82F · Azul Offshore #006298) */}
+      <div className="h-1.5 w-full bg-gradient-to-r from-[#008542] via-[#FDC82F] to-[#006298]" />
+
+      {/* Cabeçalho Editorial Claro */}
+      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-2xs backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1520px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-teal-500/30 bg-teal-500/15 text-teal-300">
+            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#008542] text-white shadow-xs">
               <Gauge className="h-5 w-5" />
+              <span className="absolute inset-x-0 bottom-0 h-1 bg-[#FDC82F]" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-base font-bold tracking-tight text-slate-100">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-base font-bold tracking-tight text-slate-900">
                   3W Well Copilot
                 </h1>
-                <span className="rounded-full border border-teal-500/30 bg-teal-950/60 px-2.5 py-0.5 text-[11px] font-mono text-teal-300">
-                  Petrobras 3W v2.0.0 · 1 Hz
+                <span className="inline-flex items-center gap-1 rounded-full border border-[#A7DFC1] bg-[#E8F5EE] px-2.5 py-0.5 text-[11px] font-bold text-[#006B35]">
+                  <CheckCircle2 className="h-3 w-3 text-[#008542]" />
+                  Petrobras 3W Dataset v2.0.0 · 1 Hz
                 </span>
               </div>
-              <p className="text-xs font-mono text-slate-400">{modelSummary}</p>
+              <p className="text-xs font-mono text-slate-500">{modelSummary}</p>
             </div>
           </div>
 
-          {/* Playback & Scenario Controls */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          {/* Controles de Poço & Replay */}
+          <div className="flex flex-wrap items-center gap-2">
             <select
               aria-label="Selecionar poço ou cenário"
               value={selectedScenarioId}
@@ -232,7 +240,7 @@ export const App: React.FC = () => {
                 setSelectedScenarioId(e.target.value);
                 handleReset();
               }}
-              className="rounded-lg border border-[#21415c] bg-[#0e1e2c] px-3 py-1.5 text-xs font-medium text-slate-100 focus:border-teal-400 focus:outline-none"
+              className="h-9 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-800 shadow-2xs focus:border-[#008542] focus:outline-none"
             >
               {scenarios.map((sc) => (
                 <option key={sc.scenario_id} value={sc.scenario_id}>
@@ -241,17 +249,17 @@ export const App: React.FC = () => {
               ))}
             </select>
 
-            <label className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#1d3950] bg-[#0e1e2c] px-2.5 py-1.5 text-xs text-slate-300">
+            <label className="flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-[#F8FAFC] px-3 text-xs font-semibold text-slate-700 hover:bg-slate-100">
               <input
                 type="checkbox"
                 checked={startNearEvent}
                 onChange={(e) => setStartNearEvent(e.target.checked)}
-                className="accent-teal-500"
+                className="accent-[#008542]"
               />
               Pré-evento
             </label>
 
-            <div className="flex items-center rounded-lg border border-[#1d3950] bg-[#0e1e2c] p-0.5">
+            <div className="flex h-9 items-center rounded-xl border border-slate-200 bg-slate-100 p-0.5">
               {[1, 10, 60].map((spd) => (
                 <button
                   key={spd}
@@ -262,10 +270,10 @@ export const App: React.FC = () => {
                       startStream(selectedScenarioId, spd, startNearEvent);
                     }
                   }}
-                  className={`rounded-md px-2.5 py-1 text-xs font-mono font-semibold transition ${
+                  className={`h-7 rounded-lg px-2.5 text-xs font-mono font-bold transition ${
                     speed === spd
-                      ? "bg-teal-500 text-slate-950"
-                      : "text-slate-300 hover:text-white"
+                      ? "bg-[#006298] text-white shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   {spd}x
@@ -276,7 +284,7 @@ export const App: React.FC = () => {
             <button
               type="button"
               onClick={handlePlayPause}
-              className="flex items-center gap-1.5 rounded-lg bg-teal-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950 shadow-sm transition hover:bg-teal-400"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#008542] px-4 text-xs font-bold text-white shadow-xs transition hover:bg-[#006B35]"
             >
               {isPlaying ? (
                 <>
@@ -292,7 +300,7 @@ export const App: React.FC = () => {
             <button
               type="button"
               onClick={handleReset}
-              className="flex items-center gap-1 rounded-lg border border-[#22425e] bg-[#102131] px-2.5 py-1.5 text-xs text-slate-300 hover:bg-[#162d42]"
+              className="inline-flex h-9 items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
             >
               <RotateCcw className="h-3.5 w-3.5" /> Reset
             </button>
@@ -301,7 +309,7 @@ export const App: React.FC = () => {
               type="button"
               disabled={!latestTick || isRequestingDiagnosis}
               onClick={handleManualDiagnose}
-              className="flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/25 disabled:opacity-40"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#B6D9EE] bg-[#EBF5FB] px-3.5 text-xs font-bold text-[#006298] transition hover:bg-[#D8ECF8] disabled:opacity-45"
             >
               <Sparkles className="h-3.5 w-3.5" />
               {isRequestingDiagnosis ? "Gerando..." : "Consultar Copiloto"}
@@ -310,111 +318,164 @@ export const App: React.FC = () => {
         </div>
       </header>
 
-      {/* Main Control Room Grid */}
-      <main className="mx-auto max-w-[1540px] px-5 py-4">
-        {/* Status Strip (ISA-18.2 + Confidence + Entropy + Window Progress) */}
-        <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-[#1a3348] bg-[#0c1824] p-3.5">
-            <span className="text-[11px] font-medium text-slate-400 uppercase">
-              Classificação Atual (Camada 2A)
-            </span>
-            <div className="mt-1 flex items-center justify-between">
-              <span className="text-sm font-bold text-slate-100">
-                {det
-                  ? EVENT_LABELS_PT[det.predicted_class] ?? det.event_key
-                  : "Aguardando stream..."}
-              </span>
+      {/* Conteúdo Principal */}
+      <main className="mx-auto max-w-[1520px] px-4 py-4 sm:px-5">
+        {/* 4 KPIs Superiores (Estilo Editorial Claro com Paleta Petrobras) */}
+        <section
+          aria-label="Indicadores operacionais em tempo real"
+          className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"
+        >
+          {/* KPI 1: Classificação */}
+          <div
+            className={`rounded-2xl border p-3.5 shadow-2xs ${
+              isAnomalyDetected
+                ? "border-[#FECDCA] bg-[#FEF3F2]"
+                : "border-slate-200 bg-white"
+            }`}
+          >
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+              <span>Classificação Atual (Camada 2A)</span>
               {det && (
-                <span className="rounded bg-slate-800 px-2 py-0.5 text-xs font-mono text-cyan-300">
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-mono font-bold ${
+                    isAnomalyDetected
+                      ? "bg-white text-[#B42318]"
+                      : "bg-[#E8F5EE] text-[#006B35]"
+                  }`}
+                >
                   {(det.confidence * 100).toFixed(1)}%
                 </span>
               )}
             </div>
+            <p
+              className={`mt-1.5 text-base font-bold ${
+                isAnomalyDetected ? "text-[#912018]" : "text-slate-900"
+              }`}
+            >
+              {det
+                ? EVENT_LABELS_PT[det.predicted_class] ?? det.event_key
+                : "Aguardando stream..."}
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              Janela deslizante causal de 180 s
+            </p>
           </div>
 
-          <div className="rounded-xl border border-[#1a3348] bg-[#0c1824] p-3.5">
-            <span className="text-[11px] font-medium text-slate-400 uppercase">
-              Gate de Alarme ISA-18.2 (3 de 5 + Cooldown 60s)
-            </span>
-            <div className="mt-1 flex items-center justify-between">
-              {latestTick?.alarm_state.is_alarm_active ? (
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-rose-400">
-                  <ShieldAlert className="h-4 w-4" />
-                  ALARME ATIVO ({latestTick.alarm_state.reason})
-                </span>
-              ) : latestTick?.ground_truth.is_transient ? (
-                <span className="inline-flex items-center gap-1.5 text-sm font-bold text-orange-300">
-                  <Activity className="h-4 w-4" />
-                  FASE TRANSIENTE (+100)
-                </span>
+          {/* KPI 2: Gate ISA-18.2 */}
+          <div
+            className={`rounded-2xl border p-3.5 shadow-2xs ${
+              isAlarmActive
+                ? "border-[#FECDCA] bg-[#FEF3F2]"
+                : isTransient
+                  ? "border-[#FDE08D] bg-[#FFF9E6]"
+                  : "border-[#A7DFC1] bg-[#E8F5EE]"
+            }`}
+          >
+            <div
+              className={`flex items-center justify-between text-xs font-semibold ${
+                isAlarmActive
+                  ? "text-[#B42318]"
+                  : isTransient
+                    ? "text-[#8A6100]"
+                    : "text-[#006B35]"
+              }`}
+            >
+              <span>Gate de Alarme ISA-18.2</span>
+              {isAlarmActive ? (
+                <ShieldAlert className="h-4 w-4 text-[#B42318]" />
+              ) : isTransient ? (
+                <Activity className="h-4 w-4 text-[#B58100]" />
               ) : (
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-teal-300">
-                  <CheckCircle2 className="h-4 w-4" />
-                  {latestTick ? `ESTÁVEL (${latestTick.alarm_state.reason})` : "PRONTO"}
-                </span>
+                <CheckCircle2 className="h-4 w-4 text-[#008542]" />
               )}
             </div>
+            <p
+              className={`mt-1.5 text-base font-bold ${
+                isAlarmActive
+                  ? "text-[#912018]"
+                  : isTransient
+                    ? "text-[#7A5400]"
+                    : "text-[#005A2B]"
+              }`}
+            >
+              {isAlarmActive
+                ? `ALARME ATIVO (${latestTick?.alarm_state.reason})`
+                : isTransient
+                  ? "FASE TRANSIENTE (+100)"
+                  : latestTick
+                    ? `ESTÁVEL (${latestTick.alarm_state.reason})`
+                    : "PRONTO"}
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-600">
+              Confirmação 3 de 5 janelas · Cooldown 60 s
+            </p>
           </div>
 
-          <div className="rounded-xl border border-[#1a3348] bg-[#0c1824] p-3.5">
-            <span className="text-[11px] font-medium text-slate-400 uppercase">
-              Guarda Open-World (Entropia de Shannon)
-            </span>
-            <div className="mt-1 flex items-center justify-between">
-              <span className="font-mono text-sm font-bold text-slate-100">
-                {det ? `H = ${det.entropy.toFixed(3)} / 1.350` : "H = —"}
+          {/* KPI 3: Open-World Guard (Azul Offshore Petrobras #006298) */}
+          <div className="rounded-2xl border border-[#B6D9EE] bg-[#EBF5FB] p-3.5 shadow-2xs">
+            <div className="flex items-center justify-between text-xs font-semibold text-[#006298]">
+              <span>Guarda Open-World (Entropia)</span>
+              <span className="rounded-full border border-[#B6D9EE] bg-white px-2 py-0.5 text-[10.5px] font-bold text-[#006298]">
+                {det?.is_open_world_unknown ? "OPEN-WORLD" : "Catalogado"}
               </span>
-              {det?.is_open_world_unknown ? (
-                <span className="rounded border border-purple-500/40 bg-purple-500/20 px-2 py-0.5 text-[11px] font-semibold text-purple-200">
-                  OPEN-WORLD
-                </span>
-              ) : (
-                <span className="text-xs text-teal-400">Escopo Catalogado</span>
-              )}
             </div>
+            <p className="mt-1.5 font-mono text-base font-bold text-[#004E7A]">
+              {det ? `H = ${det.entropy.toFixed(3)} / 1.350` : "H = —"}
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-600">
+              Proteção contra falhas fora do escopo MVP
+            </p>
           </div>
 
-          <div className="rounded-xl border border-[#1a3348] bg-[#0c1824] p-3.5">
-            <span className="text-[11px] font-medium text-slate-400 uppercase">
-              Saúde Valve-Aware (SOP-00)
-            </span>
-            <div className="mt-1 flex items-center justify-between">
-              <span
-                className={`text-sm font-bold ${
-                  det?.sensor_integrity.is_telemetry_reliable !== false
-                    ? "text-teal-300"
-                    : "text-amber-300"
-                }`}
-              >
-                {det
-                  ? det.sensor_integrity.is_telemetry_reliable
-                    ? "18 Contínuos Íntegros"
-                    : "Degradação Detectada"
-                  : "9 ESTADO-* Protegidos"}
-              </span>
-              <span className="rounded bg-[#112436] px-2 py-0.5 text-[11px] font-mono text-slate-300">
+          {/* KPI 4: Saúde Valve-Aware */}
+          <div
+            className={`rounded-2xl border p-3.5 shadow-2xs ${
+              det && !det.sensor_integrity.is_telemetry_reliable
+                ? "border-[#FDE08D] bg-[#FFF9E6]"
+                : "border-slate-200 bg-white"
+            }`}
+          >
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+              <span>Saúde Valve-Aware (SOP-00)</span>
+              <span className="rounded-full border border-slate-200 bg-slate-100 px-2 py-0.5 text-[10.5px] font-mono font-semibold text-slate-700">
                 {latestTick
                   ? `Janela ${latestTick.window_index + 1}/${latestTick.total_windows}`
                   : "Janela 0"}
               </span>
             </div>
+            <p
+              className={`mt-1.5 text-base font-bold ${
+                det && !det.sensor_integrity.is_telemetry_reliable
+                  ? "text-[#8A6100]"
+                  : "text-[#008542]"
+              }`}
+            >
+              {det
+                ? det.sensor_integrity.is_telemetry_reliable
+                  ? "18 Contínuos Íntegros"
+                  : "Degradação Detectada"
+                : "9 ESTADO-* Protegidos"}
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-500">
+              Zero falso travamento em válvulas discretas
+            </p>
           </div>
-        </div>
+        </section>
 
-        {/* Two-Column Main Body: Left = 3 Synchronized Charts | Right = TreeSHAP + Sensor Health + Copilot Card */}
+        {/* Grade Principal em 2 Colunas */}
         <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-          {/* Left Column (7/12): Multivariate Synchronized Curves */}
+          {/* Coluna Esquerda (7/12): 3 Gráficos Multivariados Sincronizados */}
           <div className="space-y-3.5 xl:col-span-7">
             <TelemetryStripChart
               title="Pressões Subsuperfície, ANM e Superfície [MPa]"
-              subtitle="Faixa laranja = período transiente (+100) · Linha tracejada = confirmação ISA-18.2"
+              subtitle="Faixa amarelo-ouro = período transiente (+100) · Linha tracejada = confirmação ISA-18.2"
               points={points}
               hoverIndex={hoverIndex}
               onHoverIndex={setHoverIndex}
               series={[
-                { key: "p_pdg_mpa", label: "P-PDG", color: "#38bdf8", unit: "MPa" },
-                { key: "p_tpt_mpa", label: "P-TPT", color: "#14b8a6", unit: "MPa" },
-                { key: "p_mon_ckp_mpa", label: "P-MON-CKP", color: "#fb923c", unit: "MPa" },
+                { key: "p_pdg_mpa", label: "P-PDG", color: "#006298", unit: "MPa" },
+                { key: "p_tpt_mpa", label: "P-TPT", color: "#008542", unit: "MPa" },
+                { key: "p_mon_ckp_mpa", label: "P-MON-CKP", color: "#D97706", unit: "MPa" },
               ]}
             />
 
@@ -425,8 +486,8 @@ export const App: React.FC = () => {
               hoverIndex={hoverIndex}
               onHoverIndex={setHoverIndex}
               series={[
-                { key: "t_tpt_c", label: "T-TPT", color: "#2dd4bf", unit: "°C" },
-                { key: "t_ckp_c", label: "T-CKP", color: "#f43f5e", unit: "°C" },
+                { key: "t_tpt_c", label: "T-TPT", color: "#008542", unit: "°C" },
+                { key: "t_ckp_c", label: "T-CKP", color: "#B42318", unit: "°C" },
               ]}
             />
 
@@ -437,24 +498,26 @@ export const App: React.FC = () => {
               hoverIndex={hoverIndex}
               onHoverIndex={setHoverIndex}
               series={[
-                { key: "estado_dhsv", label: "ESTADO-DHSV", color: "#a78bfa", unit: "" },
-                { key: "aber_ckp_pct", label: "ABER-CKP", color: "#34d399", unit: "%" },
+                { key: "estado_dhsv", label: "ESTADO-DHSV", color: "#006298", unit: "" },
+                { key: "aber_ckp_pct", label: "ABER-CKP", color: "#008542", unit: "%" },
               ]}
             />
           </div>
 
-          {/* Right Column (5/12): TreeSHAP Drivers + Valve-Aware Audit + Copilot RAG Card */}
+          {/* Coluna Direita (5/12): TreeSHAP + Card do Copiloto Agêntico */}
           <div className="space-y-4 xl:col-span-5">
-            {/* TreeSHAP Top-5 Physical Drivers */}
-            <section className="rounded-xl border border-[#1a3348] bg-[#0c1824] p-4">
-              <div className="mb-3 flex items-center justify-between">
+            {/* Painel TreeSHAP */}
+            <section className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
+              <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5">
                 <div className="flex items-center gap-2">
-                  <Cpu className="h-4 w-4 text-cyan-400" />
-                  <h2 className="text-xs font-semibold tracking-wide text-slate-200 uppercase">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#EBF5FB] text-[#006298]">
+                    <Cpu className="h-4 w-4" />
+                  </div>
+                  <h2 className="text-xs font-bold tracking-wide text-slate-800 uppercase">
                     Atribuição Física Local — Top-5 TreeSHAP
                   </h2>
                 </div>
-                <span className="text-[11px] font-mono text-slate-400">
+                <span className="rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-mono text-slate-600">
                   C++ pred_contrib
                 </span>
               </div>
@@ -468,27 +531,30 @@ export const App: React.FC = () => {
                     );
                     const isPositive = drv.shap_value >= 0;
                     return (
-                      <div key={`${drv.sensor}-${drv.feature_name}-${idx}`} className="space-y-1">
+                      <div
+                        key={`${drv.sensor}-${drv.feature_name}-${idx}`}
+                        className="space-y-1"
+                      >
                         <div className="flex items-center justify-between text-xs font-mono">
-                          <span className="font-semibold text-slate-200">
+                          <span className="font-bold text-slate-800">
                             {drv.sensor}{" "}
-                            <span className="font-normal text-slate-400">
+                            <span className="font-normal text-slate-500">
                               ({drv.feature_name})
                             </span>
                           </span>
                           <span
-                            className={
-                              isPositive ? "text-rose-300" : "text-teal-300"
-                            }
+                            className={`font-bold ${
+                              isPositive ? "text-[#006298]" : "text-[#008542]"
+                            }`}
                           >
                             SHAP {drv.shap_value >= 0 ? "+" : ""}
                             {drv.shap_value.toFixed(3)}
                           </span>
                         </div>
-                        <div className="h-2 w-full overflow-hidden rounded-full bg-[#132637]">
+                        <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
                           <div
                             className={`h-full rounded-full ${
-                              isPositive ? "bg-rose-500" : "bg-teal-500"
+                              isPositive ? "bg-[#006298]" : "bg-[#008542]"
                             }`}
                             style={{ width: `${widthPct}%` }}
                           />
@@ -498,116 +564,122 @@ export const App: React.FC = () => {
                   })}
                 </div>
               ) : (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Inicie o replay para visualizar os 5 sensores/atributos dominantes na janela causal.
                 </p>
               )}
 
-              {/* Sensor Integrity Mini-Footer */}
               {det && (
-                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-[#162b3d] pt-2.5 text-[11px]">
-                  <span className="text-slate-400">
+                <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-[11px]">
+                  <span className="text-slate-500">
                     Travados:{" "}
-                    <strong className="font-mono text-slate-200">
-                      {det.sensor_integrity.frozen_continuous_sensors.join(", ") || "nenhum"}
+                    <strong className="font-mono text-slate-800">
+                      {det.sensor_integrity.frozen_continuous_sensors.join(", ") ||
+                        "nenhum"}
                     </strong>
                   </span>
-                  <span className="text-slate-400">
+                  <span className="text-slate-500">
                     NaN &gt; 30%:{" "}
-                    <strong className="font-mono text-slate-200">
-                      {det.sensor_integrity.high_missing_sensors.join(", ") || "nenhum"}
+                    <strong className="font-mono text-slate-800">
+                      {det.sensor_integrity.high_missing_sensors.join(", ") ||
+                        "nenhum"}
                     </strong>
                   </span>
                 </div>
               )}
             </section>
 
-            {/* Copilot Agent + Hybrid RAG Diagnostic Card */}
-            <section className="rounded-xl border border-[#1f3d56] bg-[#0d1b28] p-4 shadow-md">
-              <div className="mb-3 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <BookOpenCheck className="h-4 w-4 text-teal-400" />
-                  <h2 className="text-xs font-semibold tracking-wide text-slate-200 uppercase">
-                    Laudo do Copiloto Agêntico (Hybrid RAG BM25 + Dense)
-                  </h2>
+            {/* Card do Copiloto Agêntico + Hybrid RAG */}
+            <section className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+              <div className="h-1 w-full bg-gradient-to-r from-[#008542] via-[#FDC82F] to-[#006298]" />
+              <div className="p-4">
+                <div className="mb-3 flex items-center justify-between border-b border-slate-100 pb-2.5">
+                  <div className="flex items-center gap-2">
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#E8F5EE] text-[#008542]">
+                      <BookOpenCheck className="h-4 w-4" />
+                    </div>
+                    <h2 className="text-xs font-bold tracking-wide text-slate-800 uppercase">
+                      Laudo do Copiloto Agêntico (Hybrid RAG BM25 + Dense)
+                    </h2>
+                  </div>
+                  {diagnosis && (
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-mono font-bold ${
+                        SEVERITY_BADGE[diagnosis.severity]
+                      }`}
+                    >
+                      {diagnosis.severity}
+                    </span>
+                  )}
                 </div>
-                {diagnosis && (
-                  <span
-                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-mono font-bold ${
-                      SEVERITY_BADGE[diagnosis.severity]
-                    }`}
-                  >
-                    {diagnosis.severity}
-                  </span>
+
+                {diagnosis ? (
+                  <div className="space-y-3.5">
+                    <div>
+                      <h3 className="text-base font-bold text-slate-900">
+                        {diagnosis.event_name_pt}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                        {diagnosis.summary}
+                      </p>
+                    </div>
+
+                    {/* Travas Críticas de Segurança (ex.: SOP-02 §3.2 / SOP-08 §3.2) */}
+                    {diagnosis.safety_warnings.length > 0 && (
+                      <div className="rounded-2xl border border-[#FECDCA] bg-[#FEF3F2] p-3.5">
+                        <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-[#B42318] uppercase">
+                          <AlertTriangle className="h-4 w-4" />
+                          Travas Críticas de Segurança Operacional
+                        </div>
+                        <ul className="space-y-1.5 text-xs leading-relaxed text-[#912018]">
+                          {diagnosis.safety_warnings.map((warn, i) => (
+                            <li key={i}>{warn}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+
+                    {/* Ações Operacionais Recomendadas */}
+                    <div>
+                      <h4 className="mb-1.5 text-[11px] font-bold tracking-wide text-slate-500 uppercase">
+                        Ações Operacionais Recomendadas
+                      </h4>
+                      <ol className="list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-slate-800">
+                        {diagnosis.recommended_actions.map((act, i) => (
+                          <li key={i}>{act}</li>
+                        ))}
+                      </ol>
+                    </div>
+
+                    {/* Citações Clicáveis */}
+                    <div>
+                      <h4 className="mb-1.5 text-[11px] font-bold tracking-wide text-slate-500 uppercase">
+                        Citações Auditadas (clique para abrir o SOP)
+                      </h4>
+                      <div className="flex flex-wrap gap-2">
+                        {diagnosis.citations.map((cit) => (
+                          <button
+                            key={`${cit.doc_id}-${cit.section}`}
+                            type="button"
+                            onClick={() => handleOpenCitation(cit.doc_id, cit.section)}
+                            className="rounded-xl border border-[#A7DFC1] bg-[#E8F5EE] px-2.5 py-1 text-xs font-mono font-bold text-[#006B35] transition hover:bg-[#D3EEDF]"
+                          >
+                            [{cit.doc_id} {cit.section}]
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-xl border border-dashed border-slate-300 bg-[#F8FAFC] p-4 text-xs leading-relaxed text-slate-600">
+                    O Copiloto é acionado automaticamente assim que o Gate{" "}
+                    <strong className="text-slate-900">ISA-18.2</strong> confirma 3 de 5
+                    janelas anômalas (evitando chamadas desnecessárias ao LLM), ou a qualquer
+                    momento clicando em{" "}
+                    <strong className="text-[#006298]">Consultar Copiloto</strong>.
+                  </div>
                 )}
               </div>
-
-              {diagnosis ? (
-                <div className="space-y-3.5">
-                  <div>
-                    <h3 className="text-base font-bold text-slate-100">
-                      {diagnosis.event_name_pt}
-                    </h3>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-300">
-                      {diagnosis.summary}
-                    </p>
-                  </div>
-
-                  {/* Mandatory Safety Warnings (e.g. SOP-02 §3.2 / SOP-08 §3.2) */}
-                  {diagnosis.safety_warnings.length > 0 && (
-                    <div className="rounded-xl border border-rose-500/45 bg-rose-950/35 p-3">
-                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-bold text-rose-300 uppercase">
-                        <AlertTriangle className="h-4 w-4" />
-                        Travas Críticas de Segurança Operacional
-                      </div>
-                      <ul className="space-y-1.5 text-xs leading-relaxed text-rose-100">
-                        {diagnosis.safety_warnings.map((warn, i) => (
-                          <li key={i}>{warn}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {/* Recommended Actions */}
-                  <div>
-                    <h4 className="mb-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
-                      Ações Operacionais Recomendadas
-                    </h4>
-                    <ol className="list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-slate-200">
-                      {diagnosis.recommended_actions.map((act, i) => (
-                        <li key={i}>{act}</li>
-                      ))}
-                    </ol>
-                  </div>
-
-                  {/* Clickable SOP Citations */}
-                  <div>
-                    <h4 className="mb-1.5 text-[11px] font-semibold tracking-wide text-slate-400 uppercase">
-                      Citações Auditadas (clique para abrir o SOP)
-                    </h4>
-                    <div className="flex flex-wrap gap-2">
-                      {diagnosis.citations.map((cit) => (
-                        <button
-                          key={`${cit.doc_id}-${cit.section}`}
-                          type="button"
-                          onClick={() => handleOpenCitation(cit.doc_id, cit.section)}
-                          className="rounded-lg border border-teal-500/35 bg-teal-950/50 px-2.5 py-1 text-xs font-mono font-semibold text-teal-200 transition hover:border-teal-400 hover:bg-teal-900/50"
-                        >
-                          [{cit.doc_id} {cit.section}]
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <div className="rounded-lg border border-dashed border-[#1e3a52] bg-[#09141e] p-4 text-xs leading-relaxed text-slate-400">
-                  O Copiloto é acionado automaticamente assim que o Gate{" "}
-                  <strong className="text-slate-200">ISA-18.2</strong> confirma 3 de 5
-                  janelas anômalas (evitando chamadas desnecessárias ao LLM), ou a qualquer
-                  momento clicando em{" "}
-                  <strong className="text-cyan-300">Consultar Copiloto</strong>.
-                </div>
-              )}
             </section>
           </div>
         </div>

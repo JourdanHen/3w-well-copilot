@@ -62,7 +62,7 @@ export const TelemetryStripChart: React.FC<TelemetryStripChartProps> = ({
   const yAt = (val: number): number =>
     padT + plotH - ((val - minY) / Math.max(1e-6, maxY - minY)) * plotH;
 
-  // Regiões sombreadas de período transiente (+100)
+  // Regiões sombreadas de período transiente (+100) em Ouro Petrobras (#FDC82F)
   const transientSpans: Array<[number, number]> = [];
   let activeStart: number | null = null;
   for (let i = 0; i < n; i++) {
@@ -117,26 +117,32 @@ export const TelemetryStripChart: React.FC<TelemetryStripChartProps> = ({
   };
 
   return (
-    <div className="rounded-xl border border-[#1a3348] bg-[#0c1824] p-3.5 shadow-sm">
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="text-xs font-semibold tracking-wide text-slate-200 uppercase">
-            {title}
-          </h3>
-          <p className="text-[11px] text-slate-400">{subtitle}</p>
+    <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-xs">
+      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div className="flex items-start gap-2">
+          <span className="mt-0.5 inline-block h-3.5 w-1 rounded-full bg-[#008542]" />
+          <div>
+            <h3 className="text-xs font-bold tracking-wide text-slate-800 uppercase">
+              {title}
+            </h3>
+            <p className="text-[11px] text-slate-500">{subtitle}</p>
+          </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
           {series.map((s) => {
             const val = activePoint ? activePoint[s.key] : null;
             return (
-              <div key={String(s.key)} className="flex items-center gap-1.5">
+              <div
+                key={String(s.key)}
+                className="flex items-center gap-1.5 rounded-lg border border-slate-200/80 bg-[#F8FAFC] px-2.5 py-0.5"
+              >
                 <span
                   className="inline-block h-2.5 w-2.5 rounded-full"
                   style={{ backgroundColor: s.color }}
                 />
-                <span className="text-slate-300">{s.label}:</span>
-                <span className="font-semibold text-slate-100">
+                <span className="text-slate-600">{s.label}:</span>
+                <span className="font-bold text-slate-900">
                   {typeof val === "number" ? `${val.toFixed(2)} ${s.unit}` : "—"}
                 </span>
               </div>
@@ -147,7 +153,7 @@ export const TelemetryStripChart: React.FC<TelemetryStripChartProps> = ({
 
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        className="h-38 w-full select-none overflow-visible"
+        className="h-38 w-full select-none overflow-visible rounded-xl border border-slate-100 bg-[#FAFCFB]"
         onMouseMove={handleMouseMove}
         onMouseLeave={() => onHoverIndex(null)}
         role="img"
@@ -164,7 +170,7 @@ export const TelemetryStripChart: React.FC<TelemetryStripChartProps> = ({
                 x2={padL + plotW}
                 y1={y}
                 y2={y}
-                stroke="#162b3d"
+                stroke="#E2E8F0"
                 strokeDasharray="3 3"
               />
               <text
@@ -179,7 +185,7 @@ export const TelemetryStripChart: React.FC<TelemetryStripChartProps> = ({
           );
         })}
 
-        {/* Faixas sombreadas de fase transiente (+100) */}
+        {/* Faixas sombreadas de fase transiente (+100) em Amarelo Ouro Petrobras */}
         {transientSpans.map(([sIdx, eIdx], idx) => {
           const x1 = xAt(sIdx);
           const x2 = Math.max(x1 + 3, xAt(eIdx));
@@ -190,13 +196,13 @@ export const TelemetryStripChart: React.FC<TelemetryStripChartProps> = ({
                 y={padT}
                 width={x2 - x1}
                 height={plotH}
-                fill="#f97316"
-                fillOpacity={0.13}
+                fill="#FDC82F"
+                fillOpacity={0.24}
               />
               <text
                 x={x1 + 4}
                 y={padT + 11}
-                className="fill-orange-300 text-[9px] font-mono"
+                className="fill-[#8A6100] text-[9px] font-bold font-mono"
               >
                 Transiente (+100)
               </text>
@@ -212,7 +218,7 @@ export const TelemetryStripChart: React.FC<TelemetryStripChartProps> = ({
               d={buildPath(s.key)}
               fill="none"
               stroke={s.color}
-              strokeWidth={2}
+              strokeWidth={2.25}
               strokeLinejoin="round"
               strokeLinecap="round"
             />
@@ -222,9 +228,9 @@ export const TelemetryStripChart: React.FC<TelemetryStripChartProps> = ({
             x={padL + plotW / 2}
             y={padT + plotH / 2}
             textAnchor="middle"
-            className="fill-slate-500 text-xs"
+            className="fill-slate-400 text-xs font-medium"
           >
-            Sem leitura ativa neste conjunto de canais para o poço selecionado
+            Clique em &ldquo;Iniciar Replay&rdquo; para transmitir a telemetria 1 Hz deste poço
           </text>
         )}
 
@@ -238,14 +244,14 @@ export const TelemetryStripChart: React.FC<TelemetryStripChartProps> = ({
                 x2={cx}
                 y1={padT}
                 y2={padT + plotH}
-                stroke="#f43f5e"
-                strokeWidth={1.75}
+                stroke="#B42318"
+                strokeWidth={1.9}
                 strokeDasharray="4 2"
               />
               <text
-                x={Math.min(padL + plotW - 68, cx + 4)}
+                x={Math.min(padL + plotW - 82, cx + 4)}
                 y={padT + plotH - 5}
-                className="fill-rose-400 text-[9px] font-semibold font-mono"
+                className="fill-[#B42318] text-[9px] font-bold font-mono"
               >
                 ISA-18.2 Confirmado
               </text>
@@ -260,9 +266,9 @@ export const TelemetryStripChart: React.FC<TelemetryStripChartProps> = ({
             x2={xAt(hoverIndex)}
             y1={padT}
             y2={padT + plotH}
-            stroke="#38bdf8"
-            strokeOpacity={0.65}
-            strokeWidth={1}
+            stroke="#006298"
+            strokeOpacity={0.6}
+            strokeWidth={1.2}
           />
         )}
 
@@ -280,7 +286,7 @@ export const TelemetryStripChart: React.FC<TelemetryStripChartProps> = ({
               x={padL + plotW}
               y={height - 5}
               textAnchor="end"
-              className="fill-slate-400 text-[10px] font-mono"
+              className="fill-slate-700 text-[10px] font-semibold font-mono"
             >
               {activePoint ? activePoint.timestamp.slice(11, 19) : ""}
             </text>

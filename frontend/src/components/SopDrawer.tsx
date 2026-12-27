@@ -17,22 +17,25 @@ export const SopDrawer: React.FC<SopDrawerProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-slate-900/40 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-label={`Procedimento ${sop.doc_id}`}
     >
-      <div className="flex h-full w-full max-w-xl flex-col border-l border-[#1e3a52] bg-[#0b1722] p-5 shadow-2xl">
-        <div className="flex items-start justify-between border-b border-[#1a3348] pb-3.5">
-          <div className="flex items-center gap-2.5">
-            <div className="rounded-lg bg-teal-500/15 p-2 text-teal-300">
+      <div className="flex h-full w-full max-w-xl flex-col border-l border-slate-200 bg-white shadow-2xl">
+        {/* Barra superior institucional */}
+        <div className="h-1.5 w-full bg-gradient-to-r from-[#008542] via-[#FDC82F] to-[#006298]" />
+
+        <div className="flex items-start justify-between border-b border-slate-200 px-5 py-4">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#008542] text-white shadow-xs">
               <BookOpen className="h-5 w-5" />
             </div>
             <div>
-              <span className="text-xs font-mono font-semibold text-teal-300">
+              <span className="text-xs font-mono font-bold text-[#008542]">
                 {sop.doc_id} · {sop.domain}
               </span>
-              <h2 className="text-base font-semibold text-slate-100">
+              <h2 className="text-base font-bold text-slate-900">
                 {sop.source_file.replace(".md", "")}
               </h2>
             </div>
@@ -40,34 +43,34 @@ export const SopDrawer: React.FC<SopDrawerProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+            className="rounded-xl border border-slate-200 bg-slate-50 p-1.5 text-slate-600 hover:bg-slate-100 hover:text-slate-900"
             aria-label="Fechar SOP"
           >
             <X className="h-5 w-5" />
           </button>
         </div>
 
-        <div className="mt-4 flex-1 space-y-3 overflow-y-auto pr-1">
+        <div className="flex-1 space-y-3 overflow-y-auto p-5">
           {sop.clauses.map((cl) => {
             const isTarget = cl.section === highlightedSection;
             return (
               <div
                 key={cl.section}
-                className={`rounded-xl border p-3.5 transition ${
+                className={`rounded-2xl border p-3.5 transition ${
                   isTarget
-                    ? "border-teal-400 bg-teal-950/35 ring-1 ring-teal-400/50"
-                    : "border-[#183044] bg-[#0f1f2e]"
+                    ? "border-[#008542] bg-[#E8F5EE] ring-2 ring-[#FDC82F]/70"
+                    : "border-slate-200 bg-[#F8FAFC]"
                 }`}
               >
-                <div className="mb-1 flex items-center justify-between">
-                  <span className="rounded bg-slate-800 px-2 py-0.5 text-xs font-mono font-semibold text-cyan-300">
+                <div className="mb-1.5 flex items-center justify-between">
+                  <span className="rounded-lg border border-[#A7DFC1] bg-white px-2 py-0.5 text-xs font-mono font-bold text-[#008542]">
                     {sop.doc_id} {cl.section}
                   </span>
-                  <span className="text-[11px] font-medium text-slate-400">
+                  <span className="text-[11px] font-semibold text-slate-500">
                     {cl.section_title}
                   </span>
                 </div>
-                <p className="text-sm leading-relaxed text-slate-200">
+                <p className="text-sm leading-relaxed text-slate-800">
                   {cl.excerpt}
                 </p>
                 {cl.primary_tags.length > 0 && (
@@ -75,7 +78,7 @@ export const SopDrawer: React.FC<SopDrawerProps> = ({
                     {cl.primary_tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded bg-[#09131c] px-1.5 py-0.5 text-[10px] font-mono text-slate-400"
+                        className="rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-mono font-semibold text-[#006298]"
                       >
                         {tag}
                       </span>

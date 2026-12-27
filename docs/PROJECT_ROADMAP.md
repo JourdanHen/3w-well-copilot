@@ -141,7 +141,7 @@ O **3W Well Copilot** será considerado concluído (versão `v1.0.0` do MVP esca
 ### `M5` — API Streaming (`FastAPI`) e Painel de Sala de Controle (`React + Vite + Tailwind`) (Camada 4) ✅ Concluído
 
 - [x] Implementar [`src/well_copilot/api/app.py`](../src/well_copilot/api/app.py) (endpoints `/api/health`, `/api/metrics`, `/api/scenarios`, `/api/sops/{doc_id}`, `/api/diagnose`, stream SSE `/api/stream` com *smart seek* pré-evento e WebSocket `/api/ws/replay`, além de servir `frontend/dist` em porta única) + [`tests/test_api_m5.py`](../tests/test_api_m5.py) (`2 passed`; `23 passed` totais).
-- [x] Construir [`frontend/`](../frontend/README.md) (`React 19 + TypeScript + Vite + Tailwind CSS v4`, paleta operacional marítima escura pessoal):
+- [x] Construir [`frontend/`](../frontend/README.md) (`React 19 + TypeScript + Vite + Tailwind CSS v4`, tema claro editorial elegante com paleta Petrobras `#008542` / `#FDC82F` / `#006298`):
   - Seletor de poço/cenário (5 classes do MVP + cenário real Classe `6` para demo *Open-World*).
   - Controles de playback (`Play/Pause`, `1x / 10x / 60x`, *Pré-evento*, *Reset* e *Consultar Copiloto*).
   - 3 gráficos multivariados SVG sincronizados (`P-PDG`/`P-TPT`/`P-MON-CKP`, `T-TPT`/`T-CKP`, `ESTADO-DHSV`/`ABER-CKP`) com faixa sombreada de período transiente (`+100`) e linha vertical de confirmação `ISA-18.2`.
