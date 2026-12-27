@@ -109,7 +109,7 @@ def test_anti_leakage_splitter_rejects_duplicate_well_event_overlap() -> None:
     assert len(w1_splits) == 1
 
 
-@pytest.mark.skipif(not FULL_DATA_DIR.exists(), reason="Base completa 3W v2.0.0 local ausente (CI leve)")
+@pytest.mark.skipif(not (FULL_DATA_DIR / "0").exists(), reason="Base completa 3W v2.0.0 local ausente (CI leve)")
 def test_full_3w_v2_dataset_split_zero_leakage_mvp_and_all_10_classes() -> None:
     reg = load_registry()
 

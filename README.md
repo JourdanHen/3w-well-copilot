@@ -1,4 +1,6 @@
-# 3W Well Copilot — Offshore Oil Well Anomaly Detection & Agentic RAG
+# 3W Well Copilot — Offshore Oil Well Anomaly Detection & Agentic RAG (`v1.0.0`)
+
+[![CI — 3W Well Copilot](https://github.com/JourdanHen/3w-well-copilot/actions/workflows/ci.yml/badge.svg)](https://github.com/JourdanHen/3w-well-copilot/actions/workflows/ci.yml)
 
 Sistema de engenharia ponta a ponta para **detecção precoce matemática de anomalias em séries temporais multivariadas (1 Hz)** combinada com um **Agente de IA + Hybrid RAG** para apoio à decisão operacional em salas de controle de poços de petróleo offshore, construído sobre o [**Petrobras 3W Dataset v2.0.0**](https://github.com/petrobras/3W) e o **3W Toolkit v3.4.1**.
 
@@ -22,7 +24,19 @@ Em vez de parar em um modelo isolado em Jupyter Notebook ou delegar séries num�
 | **1. Simulador de Telemetria** | `src/well_copilot/replay/` | Lê arquivos `.parquet` reais/simulados do 3W v2.0.0 e emite janelas deslizantes causais (`1 Hz`). | Converte um benchmark estático em streaming realista de telemetria SCADA. |
 | **2. Motor de Detecção & XAI** | `src/well_copilot/detection/` | Checagem *valve-aware* (18 sensores contínuos vs. 9 estados `ESTADO-*`), features temporais, `LightGBM`/`XGBoost`, `TreeSHAP` e Gate **ISA-18.2** (*k-de-n* + *Open-World*). | Mede **Lead Time de detecção precoce** no transiente (`classe + 100`), evita *alarm flooding* e previne falsos *frozen sensors* em válvulas. |
 | **3. Copiloto Agêntico + RAG** | `src/well_copilot/agent/` | *Single Agent + Tool Calling* tipado (`Pydantic v2`) consultando `knowledge_base/sops/` com busca híbrida. | Zero tolerância a recomendações sem citação literal do SOP (`[SOP-08 §3.2]`). |
-| **4. Sala de Controle (UI)** | `src/well_copilot/api/` + `frontend/` | Backend `FastAPI` (SSE/WebSocket) + Painel Web `React + TypeScript + Vite + Tailwind`. | Visualização em tempo real das curvas, marcadores de *onset*, drivers SHAP e card de diagnóstico acionável. |
+| **4. Sala de Controle (UI)** | `src/well_copilot/api/` + `frontend/` | Backend `FastAPI` (SSE/WebSocket) + Painel Web `React 19 + TypeScript + Vite + Tailwind v4` (tema claro editorial Petrobras). | Visualização em tempo real das curvas (`1 Hz`), faixa transiente (`+100`), marcador `ISA-18.2`, drivers `TreeSHAP` e drawer clicável de SOPs. |
+
+---
+
+## Resultados Quantitativos Auditados (`models/metrics_report.json`)
+
+Avaliação estritamente *anti-leakage* (interseção zero de `(well_id, event_class)` entre `train`, `val` e `test`), combinando unificação termodinâmica `T-CKP`, roteamento nativo de `NaN` para sensores desligados e *sensor-dropout*:
+
+| Modelo | Macro-F1 (Teste Misto) | Macro-F1 (100% Poços Reais Inéditos) | SoftED-F1 (Real) | Lead Time Médio antes do Regime Permanente | Latência Online (`Predict + TreeSHAP`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **`LightGBM` (Primário)** | **`0.9664`** | **`0.6293`** | **`0.7143`** | **`42.626,6 s`** | **`11,98 ms`** (`3,10 ms` só predição) |
+| **`XGBoost`** | `0.9663` | **`0.6464`** | `0.7143` | `42.621,6 s` | `< 25 ms` |
+| **`RandomForest` (Baseline)** | `0.9619` | `0.5542` | `0.6154` | `43.792,3 s` | `< 60 ms` |
 
 ---
 
@@ -102,11 +116,20 @@ uv pip install -e ".[agent,viz,dev]"
 uv pip install -e .\external\petrobras-3w
 ```
 
-### 3. Executar Testes de Contrato
+### 3. Treinar Detectores, Executar Testes e Subir a Sala de Controle
 
 ```powershell
-pytest
+# Rodar suíte completa de testes e lint (24 testes M0..M6)
+ruff check src tests scripts
+pytest tests -v
+
+# Compilar a Sala de Controle React e iniciar servidor único em http://127.0.0.1:8000
+npm --prefix frontend install
+npm --prefix frontend run build
+.\.venv\Scripts\uvicorn.exe well_copilot.api.app:app --port 8000
 ```
+
+> Para expandir o escopo às demais classes (`4, 5, 6, 7, 9`) sem alterar código, siga o passo a passo em [`docs/EXPANSION_GUIDE.md`](docs/EXPANSION_GUIDE.md).
 
 ---
 

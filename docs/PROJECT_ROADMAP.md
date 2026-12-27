@@ -8,8 +8,8 @@
 
 ## Onde Estamos Agora
 
-- **Posição Atual:** `M5 Concluído` (Camada 4 completa: API `FastAPI` REST + SSE `1 Hz` + WebSocket em `src/well_copilot/api/app.py` e Sala de Controle `React 19 + TypeScript + Vite + Tailwind CSS v4` em `frontend/` validada em servidor `uvicorn` real nos 5 cenários do MVP + *Open-World* — **`23 passed`** em `pytest` + `ruff` limpo + `tsc && vite build` verde)
-- **Próxima Etapa Imediata:** **`M6` — Hardening, CI, Demo Visual e Expansão Plug-and-Play (`Classes 4, 5, 6, 7, 9`)**
+- **Posição Atual:** **`M6 Concluído — Projeto v1.0.0 (MVP Escalável Completo)`** (Todas as 4 camadas implementadas, auditadas e publicadas: CI `.github/workflows/ci.yml`, `README.md` consolidado com benchmarks reais, `docs/EXPANSION_GUIDE.md` + teste automatizado de expansão *plug-and-play* para as 10 classes `0..9`, Sala de Controle `FastAPI + React 19` em tema claro Petrobras e **`24 passed`** em `pytest` + `ruff` limpo)
+- **Próxima Etapa Opcional (Evolução `v2.0.0`):** Ativar Fases 2 e 3 (`enabled: true` para classes `4, 5, 6, 7, 9`) conforme [`docs/EXPANSION_GUIDE.md`](EXPANSION_GUIDE.md)
 - **Repositório Oficial:** [github.com/JourdanHen/3w-well-copilot](https://github.com/JourdanHen/3w-well-copilot)
 
 | Marco | Etapa | Status | Progresso | Entregável-Chave |
@@ -20,7 +20,7 @@
 | **`M3`** | Gate de Alarme `ISA-18.2` & Guarda *Open-World* | ✅ Concluído | `100%` | `alarm_gate.py` (*k-de-n*, histerese, *cooldown*, entropia, `DetectionPipeline`) + 5 testes |
 | **`M4`** | Hybrid RAG (`BM25 + Dense`) e Agente de Diagnóstico | ✅ Concluído | `100%` | `rag.py`, `tools.py`, `copilot.py`, `golden_scenarios.json`, `04_rag_and_agent_eval.ipynb` + 4 testes |
 | **`M5`** | API Streaming (`FastAPI`) e UI Sala de Controle (`React`) | ✅ Concluído | `100%` | `api/app.py` (REST/SSE/WS) + `frontend/` React 19/TS/Vite/Tailwind v4 + 2 testes |
-| **`M6`** | Hardening, CI, Demo Visual e Expansão (`4, 5, 6, 7, 9`) | 🔜 Próxima Etapa | `0%` | `.github/workflows/ci.yml`, GIF/vídeo no `README.md`, Fases 2 e 3 prontas |
+| **`M6`** | Hardening, CI, Documentação Final e Expansão (`4, 5, 6, 7, 9`) | ✅ Concluído | `100%` | `.github/workflows/ci.yml`, `EXPANSION_GUIDE.md`, `test_plug_and_play_expansion.py`, `README.md` `v1.0.0` |
 
 ---
 
@@ -156,14 +156,14 @@ O **3W Well Copilot** será considerado concluído (versão `v1.0.0` do MVP esca
 
 ---
 
-### `M6` — Hardening, CI, Demo Visual e Expansão Plug-and-Play (Classes `4, 5, 6, 7, 9`) 🔜 Próxima Etapa
+### `M6` — Hardening, CI, Documentação Final e Expansão Plug-and-Play (Classes `4, 5, 6, 7, 9`) ✅ Concluído
 
-- [ ] Criar `.github/workflows/ci.yml` executando `ruff check` + `pytest` sobre `data/samples/` (sem depender do download de `1,85 GB`).
-- [ ] Gravar GIF/vídeo curto de demonstração da Sala de Controle e embedar no `README.md`.
-- [ ] Documentar guia prático de ativação das classes restantes em [`configs/events_registry.yaml`](../configs/events_registry.yaml):
+- [x] Criar [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) executando `ruff check` + `pytest` sobre `data/samples/` (sem depender do download de `1,85 GB`) + build `TypeScript + Vite` do frontend.
+- [x] Consolidar [`README.md`](../README.md) com tabela de métricas auditadas (`models/metrics_report.json`), quickstart completo da Sala de Controle e badge de CI *(captura de print/GIF dispensada pelo usuário)*.
+- [x] Documentar guia prático de ativação das classes restantes em [`docs/EXPANSION_GUIDE.md`](EXPANSION_GUIDE.md) e validar via teste automatizado [`tests/test_plug_and_play_expansion.py`](../tests/test_plug_and_play_expansion.py):
   - **Fase 2 (*Flow Assurance*):** `+ 4` (Instabilidade), `+ 6` (Restrição Rápida no PCK), `+ 7` (Incrustação no PCK), `+ 9` (Hidrato na Linha de Serviço).
-  - **Fase 3 (Cobertura Total 3W):** `+ 5` (Perda Rápida de Produtividade) + calibração final do detector *Open-World*.
-- [ ] Re-executar benchmark completo `0..9` e publicar release `v1.0.0` (MVP) e `v2.0.0` (10 classes).
+  - **Fase 3 (Cobertura Total 3W):** `+ 5` (Perda Rápida de Produtividade) + calibração de `open_world_max_entropy`.
+- [x] Publicar versão consolidada `v1.0.0` (MVP escalável `M0..M6`, `24 passed` em `pytest` + `ruff` limpo) no GitHub (`JourdanHen/3w-well-copilot`).
 
 ---
 
@@ -171,6 +171,7 @@ O **3W Well Copilot** será considerado concluído (versão `v1.0.0` do MVP esca
 
 | Data | Marco | Resumo do Avanço |
 | :---: | :---: | :--- |
+| `2026-12-27` | **`M6`** | Entrega `v1.0.0` concluída (`24 passed`, `ruff` limpo, CI pronto): criados `.github/workflows/ci.yml` (Python 3.12 `ruff` + `pytest` sobre `data/samples/` + Node 22 `tsc && vite build`), `docs/EXPANSION_GUIDE.md` e `tests/test_plug_and_play_expansion.py` (provando ativação *plug-and-play* das 10 classes `0..9` + novo SOP sem alterar código), `README.md` atualizado com benchmarks finais e publicação em `JourdanHen/3w-well-copilot`. |
 | `2026-12-27` | **`M5`** | Camada 4 concluída e validada (`23 passed`, `ruff` limpo, `tsc && vite build` em `2,79 s` / `77,8 KB` gzip): implementados `src/well_copilot/api/app.py` (`FastAPI` REST + SSE `/api/stream` com *smart seek* pré-evento + WebSocket `/api/ws/replay` + montagem automática de `frontend/dist`) e `frontend/` (`React 19 + TypeScript + Vite + Tailwind CSS v4`, paleta marítima escura pessoal, 3 gráficos SVG sincronizados com faixa transiente `+100` e marcador `ISA-18.2`, barras `TreeSHAP`, painel *valve-aware* e card RAG com drawer interativo de SOPs). Validado em servidor `uvicorn` real percorrendo todos os 5 cenários do MVP (`0, 1, 2, 3, 8`). |
 | `2026-12-27` | **`M4`** | Camada 3 concluída e validada (`21 passed`, `ruff` limpo): `rag.py` (*chunking structure-aware* `§X.Y`, *Contextual Retrieval* e busca híbrida `BM25 + Dense LSA` com `RRF`), `tools.py` (4 ferramentas determinísticas + `verify_diagnosis_compliance` zero-alucinação garantindo travas `SOP-02 §3.2` e `SOP-08 §3.2`) e `copilot.py` (`WellDiagnosticCopilot` com `Gemini`/`OpenAI` + *fallback* determinístico offline). `100%` de aprovação nos 7 cenários de `evals/golden_scenarios.json`, `notebooks/04_rag_and_agent_eval.ipynb` executado e publicado no GitHub. |
 | `2026-12-27` | **`M3`** | Camada 2B concluída e validada (`17 passed`, `ruff` limpo): implementado `alarm_gate.py` (`ISA182AlarmGate` com *k-de-n* `[3, 5]`, histerese de retorno ao normal, *cooldown* `60 s` e Guarda *Open-World* por entropia + `DetectionPipeline` integrando `health.py`, `features.py`, `classifier.py` e `explainer.py` no contrato `DetectionResult`). Validado em spikes isolados (`0 -> 8 -> 0`), confirmação única no *cooldown*, episódio real completo de Hidrato (`samples/8`) e séries reais fora do MVP (Classe `6`). |
