@@ -1,8 +1,21 @@
-# Painel de Sala de Controle Offshore (`frontend/`)
+# Frontend — Sala de Controle Offshore (`3W Well Copilot`)
 
-Espaço reservado para a **Camada 4 (UI)** em **React + TypeScript + Vite + Tailwind CSS** (consumindo o backend `FastAPI` em `src/well_copilot/api/`):
+Interface operacional em **React 19 + TypeScript + Vite + Tailwind CSS v4** (paleta escura marítima pessoal, sem cores corporativas de terceiros).
 
-* **Gráficos sincronizados a 1 Hz:** Pressões (`P-PDG`, `P-TPT`, `P-MON-CKP`), Temperaturas (`T-PDG`, `T-TPT`, `T-MON-CKP`) e Estados de Válvula (`ESTADO-DHSV`, `ABER-CKP`), com faixa destacada para fase transiente (`+100`) e falha estacionária.
-* **Status de Instrumentação (*Valve-Aware*):** Indicadores claros de canal saudável, canal com `NaN` ou sensor contínuo travado (*frozen*).
-* **Explicabilidade Física (`TreeSHAP`):** Barras dos *top-k* sensores que motivaram matematicamente a detecção.
-* **Card do Copiloto Operacional (RAG):** Diagnóstico sintetizado, nível de severidade (`ISA-18.2`), alertas críticos de segurança (ex.: risco de projétil em hidrato ou reabertura de DHSV pressurizada) e citações clicáveis para o `SOP-0X`.
+## Executar em modo desenvolvimento (2 terminais)
+
+1. **API FastAPI (`http://127.0.0.1:8000`):**
+   ```powershell
+   .\.venv\Scripts\uvicorn.exe well_copilot.api.app:app --reload --port 8000
+   ```
+2. **Vite Dev Server (`http://127.0.0.1:5173`, com proxy `/api`):**
+   ```powershell
+   npm --prefix frontend run dev
+   ```
+
+## Executar em porta única (produção local — `http://127.0.0.1:8000`)
+
+```powershell
+npm --prefix frontend run build
+.\.venv\Scripts\uvicorn.exe well_copilot.api.app:app --port 8000
+```

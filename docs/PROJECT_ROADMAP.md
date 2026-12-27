@@ -8,8 +8,8 @@
 
 ## Onde Estamos Agora
 
-- **Posição Atual:** `M4 Concluído` (Camada 3 completa: `HybridSOPIndex` com *chunking structure-aware* `§X.Y` e fusão `RRF` `BM25 + Dense`, 4 ferramentas tipadas em `tools.py`, `WellDiagnosticCopilot` com *Compliance Guard* zero-alucinação e *fallback* determinístico offline, `golden_scenarios.json` e `04_rag_and_agent_eval.ipynb` executados — **`21 passed`** em `pytest` + `ruff` limpo)
-- **Próxima Etapa Imediata:** **`M5` — API Streaming (`FastAPI`) e Painel de Sala de Controle (`React + Vite + Tailwind`) (Camada 4)**
+- **Posição Atual:** `M5 Concluído` (Camada 4 completa: API `FastAPI` REST + SSE `1 Hz` + WebSocket em `src/well_copilot/api/app.py` e Sala de Controle `React 19 + TypeScript + Vite + Tailwind CSS v4` em `frontend/` validada em servidor `uvicorn` real nos 5 cenários do MVP + *Open-World* — **`23 passed`** em `pytest` + `ruff` limpo + `tsc && vite build` verde)
+- **Próxima Etapa Imediata:** **`M6` — Hardening, CI, Demo Visual e Expansão Plug-and-Play (`Classes 4, 5, 6, 7, 9`)**
 - **Repositório Oficial:** [github.com/JourdanHen/3w-well-copilot](https://github.com/JourdanHen/3w-well-copilot)
 
 | Marco | Etapa | Status | Progresso | Entregável-Chave |
@@ -19,8 +19,8 @@
 | **`M2`** | Limpeza *Valve-Aware*, Features e `LightGBM` + `TreeSHAP` | ✅ Concluído | `100%` | `health.py`, `features.py`, `classifier.py`, `explainer.py`, `metrics_report.json`, notebooks `02`–`03` |
 | **`M3`** | Gate de Alarme `ISA-18.2` & Guarda *Open-World* | ✅ Concluído | `100%` | `alarm_gate.py` (*k-de-n*, histerese, *cooldown*, entropia, `DetectionPipeline`) + 5 testes |
 | **`M4`** | Hybrid RAG (`BM25 + Dense`) e Agente de Diagnóstico | ✅ Concluído | `100%` | `rag.py`, `tools.py`, `copilot.py`, `golden_scenarios.json`, `04_rag_and_agent_eval.ipynb` + 4 testes |
-| **`M5`** | API Streaming (`FastAPI`) e UI Sala de Controle (`React`) | 🔜 Próxima Etapa | `0%` | `api/app.py` (SSE/WS) + `frontend/` React/TS/Vite/Tailwind |
-| **`M6`** | Hardening, CI, Demo Visual e Expansão (`4, 5, 6, 7, 9`) | ⏳ Planejado | `0%` | `.github/workflows/ci.yml`, GIF/vídeo no `README.md`, Fases 2 e 3 prontas |
+| **`M5`** | API Streaming (`FastAPI`) e UI Sala de Controle (`React`) | ✅ Concluído | `100%` | `api/app.py` (REST/SSE/WS) + `frontend/` React 19/TS/Vite/Tailwind v4 + 2 testes |
+| **`M6`** | Hardening, CI, Demo Visual e Expansão (`4, 5, 6, 7, 9`) | 🔜 Próxima Etapa | `0%` | `.github/workflows/ci.yml`, GIF/vídeo no `README.md`, Fases 2 e 3 prontas |
 
 ---
 
@@ -138,16 +138,16 @@ O **3W Well Copilot** será considerado concluído (versão `v1.0.0` do MVP esca
 
 ---
 
-### `M5` — API Streaming (`FastAPI`) e Painel de Sala de Controle (`React + Vite + Tailwind`) (Camada 4) 🔜 Próxima Etapa
+### `M5` — API Streaming (`FastAPI`) e Painel de Sala de Controle (`React + Vite + Tailwind`) (Camada 4) ✅ Concluído
 
-- [ ] Implementar `src/well_copilot/api/app.py` (endpoints para listar cenários/poços, configurar replay/velocidade, stream SSE/WebSocket de `1 Hz`, consulta de laudos e healthcheck).
-- [ ] Construir `frontend/` (`React + TypeScript + Vite + Tailwind CSS`, paleta operacional escura/limpa pessoal):
-  - Seletor de poço/cenário (incluindo 1 exemplo real de cada classe do MVP).
-  - Controles de playback (`Play/Pause`, `1x / 10x / 60x`, *Reset*).
-  - Gráficos multivariados sincronizados (`P-PDG`, `P-TPT`, `P-MON-CKP`, `T-TPT`, `ESTADO-DHSV`, `ABER-CKP`) com faixa destacada de período transiente (`+100`) e linha vertical do instante de confirmação `ISA-18.2`.
-  - Indicadores *valve-aware* de saúde de sensores.
+- [x] Implementar [`src/well_copilot/api/app.py`](../src/well_copilot/api/app.py) (endpoints `/api/health`, `/api/metrics`, `/api/scenarios`, `/api/sops/{doc_id}`, `/api/diagnose`, stream SSE `/api/stream` com *smart seek* pré-evento e WebSocket `/api/ws/replay`, além de servir `frontend/dist` em porta única) + [`tests/test_api_m5.py`](../tests/test_api_m5.py) (`2 passed`; `23 passed` totais).
+- [x] Construir [`frontend/`](../frontend/README.md) (`React 19 + TypeScript + Vite + Tailwind CSS v4`, paleta operacional marítima escura pessoal):
+  - Seletor de poço/cenário (5 classes do MVP + cenário real Classe `6` para demo *Open-World*).
+  - Controles de playback (`Play/Pause`, `1x / 10x / 60x`, *Pré-evento*, *Reset* e *Consultar Copiloto*).
+  - 3 gráficos multivariados SVG sincronizados (`P-PDG`/`P-TPT`/`P-MON-CKP`, `T-TPT`/`T-CKP`, `ESTADO-DHSV`/`ABER-CKP`) com faixa sombreada de período transiente (`+100`) e linha vertical de confirmação `ISA-18.2`.
+  - Indicadores *valve-aware* de saúde de sensores (`SOP-00`).
   - Painel de barras `TreeSHAP` (top-5 drivers físicos).
-  - Card estruturado do Copiloto com badge de severidade, alertas de segurança destacados e citações clicáveis abrindo o trecho do SOP.
+  - Card estruturado do Copiloto com badge de severidade, travas críticas de segurança destacadas e citações clicáveis abrindo o drawer `SopDrawer` na cláusula exata.
 
 **Critério de Validação (*Exit Gate* `M5`):**
 - Execução ponta a ponta ao vivo no navegador validando os 5 cenários do MVP (`0, 1, 2, 3, 8`): curva em tempo real → transiente → confirmação `ISA-18.2` → explicação `TreeSHAP` → card RAG com SOP citado.
@@ -156,7 +156,7 @@ O **3W Well Copilot** será considerado concluído (versão `v1.0.0` do MVP esca
 
 ---
 
-### `M6` — Hardening, CI, Demo Visual e Expansão Plug-and-Play (Classes `4, 5, 6, 7, 9`)
+### `M6` — Hardening, CI, Demo Visual e Expansão Plug-and-Play (Classes `4, 5, 6, 7, 9`) 🔜 Próxima Etapa
 
 - [ ] Criar `.github/workflows/ci.yml` executando `ruff check` + `pytest` sobre `data/samples/` (sem depender do download de `1,85 GB`).
 - [ ] Gravar GIF/vídeo curto de demonstração da Sala de Controle e embedar no `README.md`.
@@ -171,6 +171,7 @@ O **3W Well Copilot** será considerado concluído (versão `v1.0.0` do MVP esca
 
 | Data | Marco | Resumo do Avanço |
 | :---: | :---: | :--- |
+| `2026-12-27` | **`M5`** | Camada 4 concluída e validada (`23 passed`, `ruff` limpo, `tsc && vite build` em `2,79 s` / `77,8 KB` gzip): implementados `src/well_copilot/api/app.py` (`FastAPI` REST + SSE `/api/stream` com *smart seek* pré-evento + WebSocket `/api/ws/replay` + montagem automática de `frontend/dist`) e `frontend/` (`React 19 + TypeScript + Vite + Tailwind CSS v4`, paleta marítima escura pessoal, 3 gráficos SVG sincronizados com faixa transiente `+100` e marcador `ISA-18.2`, barras `TreeSHAP`, painel *valve-aware* e card RAG com drawer interativo de SOPs). Validado em servidor `uvicorn` real percorrendo todos os 5 cenários do MVP (`0, 1, 2, 3, 8`). |
 | `2026-12-27` | **`M4`** | Camada 3 concluída e validada (`21 passed`, `ruff` limpo): `rag.py` (*chunking structure-aware* `§X.Y`, *Contextual Retrieval* e busca híbrida `BM25 + Dense LSA` com `RRF`), `tools.py` (4 ferramentas determinísticas + `verify_diagnosis_compliance` zero-alucinação garantindo travas `SOP-02 §3.2` e `SOP-08 §3.2`) e `copilot.py` (`WellDiagnosticCopilot` com `Gemini`/`OpenAI` + *fallback* determinístico offline). `100%` de aprovação nos 7 cenários de `evals/golden_scenarios.json`, `notebooks/04_rag_and_agent_eval.ipynb` executado e publicado no GitHub. |
 | `2026-12-27` | **`M3`** | Camada 2B concluída e validada (`17 passed`, `ruff` limpo): implementado `alarm_gate.py` (`ISA182AlarmGate` com *k-de-n* `[3, 5]`, histerese de retorno ao normal, *cooldown* `60 s` e Guarda *Open-World* por entropia + `DetectionPipeline` integrando `health.py`, `features.py`, `classifier.py` e `explainer.py` no contrato `DetectionResult`). Validado em spikes isolados (`0 -> 8 -> 0`), confirmação única no *cooldown*, episódio real completo de Hidrato (`samples/8`) e séries reais fora do MVP (Classe `6`). |
 | `2026-12-26` | **`M2`** | Camada 2A concluída e validada (`12 passed`, `ruff` limpo): `health.py` (*valve-aware* vetorizado), `features.py` (131 features causais multiescala com `T-CKP` unificado, `DP-WELLBORE`/`DP-FLOWLINE`, *wavelet* `db2` e `NaN` nativo para canais mortos), `classifier.py` (`LightGBM`, `XGBoost`, `RandomForest` + `Lead Time` e `SoftED`) e `explainer.py` (`TreeSHAP` C++ nativo). Treino balanceado por `(classe, fonte, poço)` + *sensor-dropout* atingiu `LightGBM Test REAL Macro-F1 = 0,6293` (`SoftED-F1 = 0,7143`, `XGBoost = 0,6464`, `RF = 0,5542`), `Test MIXED Macro-F1 = 0,9664`, `Lead Time = 42.626,6 s` e latência `3,10 ms` (`11,98 ms` com `TreeSHAP`, abaixo do gate `< 15 ms`). Notebooks `02` e `03` executados e `models/metrics_report.json` gerado. |
