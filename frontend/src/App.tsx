@@ -35,6 +35,47 @@ const EVENT_LABELS_PT: Record<number, string> = {
   8: "Hidrato na Linha de Produção",
 };
 
+const GATE_REASON_PT: Record<string, string> = {
+  confirmed_k_of_n: "Confirmado (3/5)",
+  open_world_confirmed: "Open-World (3/5)",
+  suppressed_cooldown: "Em Cooldown (60s)",
+  hysteresis_active: "Mantido (Histerese)",
+  below_k_of_n: "Pré-alarme (< 3/5)",
+  open_world_pending_k_of_n: "Suspeita Open-World",
+  normal_cleared: "Normalizado",
+  normal: "Operação Estável",
+  ws_stream: "Monitorando",
+};
+
+function formatFeatureLabel(rawFeature: string): string {
+  const clean = rawFeature.includes("__") ? rawFeature.split("__")[1] : rawFeature;
+  const map: Record<string, string> = {
+    z_anchor: "desvio Z vs. início",
+    rel_anchor: "variação % vs. início",
+    rel_delta_win: "variação na janela 180s",
+    rel_slope_win: "taxa de subida/queda",
+    cv_win: "volatilidade local",
+    rel_iqr_win: "dispersão IQR",
+    rel_p2p_win: "amplitude 180s",
+    osc_zero_cross: "frequência de oscilação",
+    wav_high_ratio: "energia wavelet alta freq.",
+    wav_low_ratio: "energia wavelet baixa freq.",
+    rel_delta_15m: "tendência 15 min",
+    rel_p2p_30m: "amplitude pico-a-pico 30 min",
+    slope_flips_30m: "inversões cíclicas 30 min",
+    delta_anchor: "mudança de estado da válvula",
+  };
+  return map[clean] ?? rawFeature;
+}
+
+function cleanActionText(txt: string): string {
+  return txt
+    .replace(/\$\\Delta P\$/g, "ΔP")
+    .replace(/\$\\sigma\^2\s*=\s*0\$/g, "σ² = 0")
+    .replace(/\*/g, "")
+    .replace(/`/g, "");
+}
+
 const SEVERITY_BADGE: Record<SeverityLevel, string> = {
   NORMAL: "border-[#A7DFC1] bg-[#E8F5EE] text-[#006B35]",
   LOW: "border-[#B6D9EE] bg-[#EBF5FB] text-[#006298]",
@@ -399,11 +440,17 @@ export const App: React.FC = () => {
               }`}
             >
               {isAlarmActive
-                ? `ALARME ATIVO (${latestTick?.alarm_state.reason})`
+                ? `ALARME ATIVO · ${
+                    GATE_REASON_PT[latestTick?.alarm_state.reason ?? ""] ??
+                    latestTick?.alarm_state.reason
+                  }`
                 : isTransient
                   ? "FASE TRANSIENTE (+100)"
                   : latestTick
-                    ? `ESTÁVEL (${latestTick.alarm_state.reason})`
+                    ? `ESTÁVEL · ${
+                        GATE_REASON_PT[latestTick.alarm_state.reason] ??
+                        latestTick.alarm_state.reason
+                      }`
                     : "PRONTO"}
             </p>
             <p className="mt-0.5 text-[11px] text-slate-600">
@@ -538,8 +585,8 @@ export const App: React.FC = () => {
                         <div className="flex items-center justify-between text-xs font-mono">
                           <span className="font-bold text-slate-800">
                             {drv.sensor}{" "}
-                            <span className="font-normal text-slate-500">
-                              ({drv.feature_name})
+                            <span className="font-sans font-normal text-slate-500">
+                              · {formatFeatureLabel(drv.feature_name)}
                             </span>
                           </span>
                           <span
@@ -632,7 +679,9 @@ export const App: React.FC = () => {
                           Travas Críticas de Segurança Operacional
                         </div>
                         <ul className="space-y-1.5 text-xs leading-relaxed text-[#912018]">
-                          {diagnosis.safety_warnings.map((warn, i) => (
+                          {Array.from(
+                            new Set(diagnosis.safety_warnings.map(cleanActionText))
+                          ).map((warn, i) => (
                             <li key={i}>{warn}</li>
                           ))}
                         </ul>
@@ -645,7 +694,9 @@ export const App: React.FC = () => {
                         Ações Operacionais Recomendadas
                       </h4>
                       <ol className="list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-slate-800">
-                        {diagnosis.recommended_actions.map((act, i) => (
+                        {Array.from(
+                          new Set(diagnosis.recommended_actions.map(cleanActionText))
+                        ).map((act, i) => (
                           <li key={i}>{act}</li>
                         ))}
                       </ol>

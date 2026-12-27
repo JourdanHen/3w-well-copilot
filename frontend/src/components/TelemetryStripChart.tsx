@@ -51,9 +51,15 @@ export const TelemetryStripChart: React.FC<TelemetryStripChartProps> = ({
   if (!fixedDomain && allValues.length > 0) {
     const rawMin = Math.min(...allValues);
     const rawMax = Math.max(...allValues);
-    const span = Math.max(0.05, rawMax - rawMin);
-    minY = rawMin - span * 0.12;
-    maxY = rawMax + span * 0.12;
+    if (rawMax <= 1.05 && rawMin >= 0 && rawMax - rawMin < 0.2) {
+      // Escala limpa [0..1] para estados discretos de válvulas constantes
+      minY = 0;
+      maxY = 1.05;
+    } else {
+      const span = Math.max(0.2, rawMax - rawMin);
+      minY = rawMin >= 0 ? Math.max(0, rawMin - span * 0.12) : rawMin - span * 0.12;
+      maxY = rawMax + span * 0.12;
+    }
   }
 
   const n = points.length;
@@ -77,10 +83,9 @@ export const TelemetryStripChart: React.FC<TelemetryStripChartProps> = ({
     transientSpans.push([activeStart, n - 1]);
   }
 
-  const confirmedIndices: number[] = [];
-  for (let i = 0; i < n; i++) {
-    if (points[i].alarm_confirmed) confirmedIndices.push(i);
-  }
+  // Exibe apenas o instante exato da 1ª confirmação ISA-18.2 (evita poluição visual de múltiplos marcadores no cooldown)
+  const firstConfirmedIdx = points.findIndex((pt) => Boolean(pt.alarm_confirmed));
+  const confirmedIndices: number[] = firstConfirmedIdx >= 0 ? [firstConfirmedIdx] : [];
 
   const buildPath = (key: keyof TelemetryPoint): string => {
     const cmds: string[] = [];
@@ -230,13 +235,16 @@ export const TelemetryStripChart: React.FC<TelemetryStripChartProps> = ({
             textAnchor="middle"
             className="fill-slate-400 text-xs font-medium"
           >
-            Clique em &ldquo;Iniciar Replay&rdquo; para transmitir a telemetria 1 Hz deste poço
+            {n > 0
+              ? "Sensores deste grupo ausentes/não instrumentados neste poço (NaN nativo)"
+              : "Clique em “Iniciar Replay” para transmitir a telemetria 1 Hz deste poço"}
           </text>
         )}
 
-        {/* Linhas verticais de confirmação ISA-18.2 */}
+        {/* Marcador vertical único do instante de confirmação ISA-18.2 */}
         {confirmedIndices.map((cIdx) => {
           const cx = xAt(cIdx);
+          const placeLeft = cx > padL + plotW - 125;
           return (
             <g key={`conf-${cIdx}`}>
               <line
@@ -245,12 +253,22 @@ export const TelemetryStripChart: React.FC<TelemetryStripChartProps> = ({
                 y1={padT}
                 y2={padT + plotH}
                 stroke="#B42318"
-                strokeWidth={1.9}
+                strokeWidth={2}
                 strokeDasharray="4 2"
               />
+              <rect
+                x={placeLeft ? cx - 114 : cx + 4}
+                y={padT + plotH - 18}
+                width={110}
+                height={15}
+                rx={4}
+                fill="#FEF3F2"
+                stroke="#FECDCA"
+              />
               <text
-                x={Math.min(padL + plotW - 82, cx + 4)}
-                y={padT + plotH - 5}
+                x={placeLeft ? cx - 59 : cx + 59}
+                y={padT + plotH - 7.5}
+                textAnchor="middle"
                 className="fill-[#B42318] text-[9px] font-bold font-mono"
               >
                 ISA-18.2 Confirmado

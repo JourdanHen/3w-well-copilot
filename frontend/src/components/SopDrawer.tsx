@@ -1,5 +1,5 @@
 import { BookOpen, X } from "lucide-react";
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import type { SOPDetail } from "../types";
 
 interface SopDrawerProps {
@@ -13,6 +13,14 @@ export const SopDrawer: React.FC<SopDrawerProps> = ({
   highlightedSection,
   onClose,
 }) => {
+  const targetRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (sop && targetRef.current) {
+      targetRef.current.scrollIntoView({ behavior: "instant", block: "center" });
+    }
+  }, [sop, highlightedSection]);
+
   if (!sop) return null;
 
   return (
@@ -56,6 +64,7 @@ export const SopDrawer: React.FC<SopDrawerProps> = ({
             return (
               <div
                 key={cl.section}
+                ref={isTarget ? targetRef : null}
                 className={`rounded-2xl border p-3.5 transition ${
                   isTarget
                     ? "border-[#008542] bg-[#E8F5EE] ring-2 ring-[#FDC82F]/70"
@@ -71,7 +80,11 @@ export const SopDrawer: React.FC<SopDrawerProps> = ({
                   </span>
                 </div>
                 <p className="text-sm leading-relaxed text-slate-800">
-                  {cl.excerpt}
+                  {cl.excerpt
+                    .replace(/\$\\Delta P\$/g, "ΔP")
+                    .replace(/\$\\sigma\^2\s*=\s*0\$/g, "σ² = 0")
+                    .replace(/\*/g, "")
+                    .replace(/`/g, "")}
                 </p>
                 {cl.primary_tags.length > 0 && (
                   <div className="mt-2 flex flex-wrap gap-1.5">

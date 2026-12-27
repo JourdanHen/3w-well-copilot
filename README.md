@@ -17,6 +17,45 @@ Em vez de parar em um modelo isolado em Jupyter Notebook ou delegar séries num�
 
 ---
 
+## Os 3 Grandes Domínios Físicos de um Poço Offshore (Em Linguagem Direta)
+
+Imagine um poço de petróleo marítimo como um **canudo gigante de vários quilômetros**: ele nasce na rocha quente a `3–4 km` abaixo da terra, sobe até o fundo do oceano gelado (`~2 km` de lâmina d'água a **`+4 °C`**) e percorre uma tubulação submarina até a plataforma flutuante (FPSO). Por dentro não sobe óleo puro, mas uma mistura quente e pressurizada de **óleo, gás e água salgada**.
+
+O escopo do nosso MVP foi desenhado para cobrir as **3 naturezas físicas de falha** que ameaçam uma plataforma real:
+
+### 1. Integridade de Subsuperfície — `DHSV` (*O "disjuntor mecânico" lá embaixo fechou sozinho*)
+* **O fenômeno (`Classe 2`):** Centenas de metros abaixo do leito marinho existe uma válvula de segurança (*Downhole Safety Valve* — `DHSV`) mantida aberta por pressão hidráulica vinda da plataforma. Se houver perda de pressão na linha de controle, uma mola fecha o poço automaticamente para evitar vazamento no oceano. Quando ela fecha sem comando (*fechamento espúrio*), o petróleo vindo da rocha continua empurrando por baixo (**pressão `P-PDG` sobe**) enquanto acima dela o fluxo cessa (**pressão `P-TPT` e temperatura `T-TPT` despencam**).
+* **Por que o Copiloto protege o ativo (`SOP-02 §3.2`):** Tentar reabrir essa válvula à força com alta pressão acumulada só de um lado destrói sua vedação metálica (*slamming/erosão*), exigindo intervenção de navio-sonda milionária. O Copiloto impõe alerta obrigatório de **equalização prévia de $\Delta P$**.
+
+### 2. Escoamento Multifásico — `BSW` e `Golfada Severa` (*Líquido e gás disputando espaço no tubo*)
+* **Aumento Súbito de `BSW` (`Classe 1` — *"Água demais pesando a coluna"*):** `BSW` é a fração de água produzida junto ao óleo. Como a água é muito mais densa que óleo e gás, um influxo repentino torna a coluna hidrostática pesada demais (como sugar um *milk-shake* denso em vez de refrigerante), derrubando a pressão de chegada na superfície e podendo "afogar" o poço.
+* **Golfada Severa / *Severe Slugging* (`Classe 3` — *"O canudo engasga e cospe em jatos violentos"*):** Na curva onde a linha submarina horizontal encontra o tubo vertical que sobe para a plataforma (*riser*), o líquido acumula na baixada e bloqueia a passagem do gás (como um sifão de pia). O gás atrás vai comprimindo como uma mola até expulsar uma rolha gigante de líquido de uma só vez contra a plataforma, repetindo o ciclo como uma montanha-russa de pressão que pode inundar e desarmar (*trip*) os separadores de produção.
+
+### 3. Termodinâmica Submarina — `Hidrato` (*"Gelo inflamável" entupindo a linha a `+4 °C`*)
+* **O fenômeno (`Classe 8`):** Mesmo acima de `0 °C`, a combinação de **água livre + gás natural sob altíssima pressão** no fundo do mar gelado (`+4 °C`) tranca as moléculas em cristais sólidos semelhantes a gelo compacto (**hidratos de gás**). Eles aderem à parede interna do duto até estrangular e bloquear o fluxo: a pressão antes do bloqueio sobe, e a jusante a pressão e a temperatura caem pelo resfriamento de expansão do gás (*efeito Joule-Thomson*, o mesmo que gela uma lata de aerossol).
+* **Por que a trava do Copiloto salva vidas (`SOP-08 §3.2`):** Se o tubo já entupiu com um plugue sólido e alguém aliviar a pressão apenas do lado da plataforma, a pressão imensa retida do outro lado dispara esse bloco sólido pelo duto a **centenas de km/h como um projétil**, podendo romper o riser e causar perda catastrófica de contenção.
+
+---
+
+## Demonstração Visual — Sala de Controle Offshore (`FastAPI + React 19`)
+
+### 1. Detecção Precoce de Hidrato (`Classe 8` / Transiente `108`) + `TreeSHAP` + Trava Anti-Projétil
+> A faixa amarelo-ouro destaca o período **Transiente (`+100`)**; a linha tracejada marca o instante exato em que o Gate **`ISA-18.2`** (`3 de 5` janelas) confirma o alarme **ainda na fase transiente** (antes do bloqueio total), exibindo os 5 drivers físicos `TreeSHAP` e o laudo `CRITICAL` ancorado no `SOP-08`.
+
+![Sala de Controle — Detecção Precoce de Hidrato e Laudo RAG](docs/assets/01-hidrato-visao-geral.png)
+
+### 2. Fechamento Espúrio de `DHSV` (`Classe 2` / Transiente `102`) + Roteamento `NaN` Nativo
+> Mesmo em um poço real sem telemetria de posição da válvula (`ESTADO-DHSV` não instrumentado), o detector identifica a assinatura hidráulica/térmica (`P-TPT` e `T-TPT` em queda com `P-PDG` sustentado) e aciona a proibição de reabertura sob alto $\Delta P$ (`SOP-02 §3.2`).
+
+![Sala de Controle — Fechamento Espúrio de DHSV](docs/assets/03-dhsv-integridade-poco.png)
+
+### 3. Auditoria Zero-Alucinação — Drawer Interativo de Procedimentos Operacionais (`SOPs`)
+> Clicar em qualquer citação `[SOP-0X §Y.Z]` abre o documento normativo correspondente e rola automaticamente até a cláusula exata utilizada pelo Agente.
+
+![Drawer Interativo de Auditoria de SOPs](docs/assets/02-sop-citacao-auditada.png)
+
+---
+
 ## Arquitetura em 4 Camadas
 
 | Camada | Módulo | Responsabilidade | Diferencial de Engenharia |

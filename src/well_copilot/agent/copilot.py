@@ -259,25 +259,37 @@ class WellDiagnosticCopilot:
         ordered_candidates = [
             self.rag_index.get_chunk(h["doc_id"], h["section"]) for h in sop_hits
         ] + class_chunks
+        seen_clauses: set[tuple[str, str]] = set()
 
         for ch in ordered_candidates:
             if ch is None or ch.event_class != ev_class:
                 continue
+            clause_key = (ch.doc_id, ch.section)
+            if clause_key in seen_clauses:
+                continue
+            seen_clauses.add(clause_key)
+
+            clean_excerpt = (
+                ch.excerpt.replace("$\\Delta P$", "ΔP")
+                .replace("$\\sigma^2 = 0$", "σ² = 0")
+                .replace("*", "")
+                .replace("`", "")
+            )
             title_low = ch.section_title.lower()
             is_action_sec = any(k in title_low for k in ("ações", "acoes", "resposta", "mitigação", "recomendadas", "imediatas"))
             is_safety_clause = any(
-                k in ch.excerpt.lower()
+                k in clean_excerpt.lower()
                 for k in ("proibido", "alerta crítico", "nunca despressurizar", "projétil", "slamming")
             )
             if is_safety_clause:
-                warnings.append(f"[{ch.doc_id} {ch.section}] {ch.excerpt}")
-                _add_cit(ch.doc_id, ch.section, ch.excerpt)
+                warnings.append(f"[{ch.doc_id} {ch.section}] {clean_excerpt}")
+                _add_cit(ch.doc_id, ch.section, clean_excerpt)
             elif is_action_sec:
-                actions.append(f"[{ch.doc_id} {ch.section}] {ch.excerpt}")
-                _add_cit(ch.doc_id, ch.section, ch.excerpt)
+                actions.append(f"[{ch.doc_id} {ch.section}] {clean_excerpt}")
+                _add_cit(ch.doc_id, ch.section, clean_excerpt)
             elif len(citations) < 2:
                 # Inclui também 1 citação da assinatura física (§1.x) que sustenta o diagnóstico
-                _add_cit(ch.doc_id, ch.section, ch.excerpt)
+                _add_cit(ch.doc_id, ch.section, clean_excerpt)
 
         if not actions and sop_hits:
             top_hit = sop_hits[0]
