@@ -1,0 +1,317 @@
+[
+  {
+    "scenario_id": "GS-00-NORMAL-VALVE-AWARE",
+    "description": "Operação normal estacionária com ESTADO-DHSV constante em 1.0 (sem falso frozen sensor)",
+    "detection": {
+      "well_id": "WELL-00001",
+      "window_start": "2026-01-10T10:00:00",
+      "window_end": "2026-01-10T10:03:00",
+      "predicted_class": 0,
+      "event_key": "NORMAL",
+      "confidence": 0.98,
+      "entropy": 0.09,
+      "is_open_world_unknown": false,
+      "alarm_confirmed": false,
+      "sensor_integrity": {
+        "frozen_continuous_sensors": [],
+        "high_missing_sensors": [],
+        "is_telemetry_reliable": true,
+        "notes": "Telemetria íntegra (9 estados ESTADO-* constantes ignorados por regra valve-aware)."
+      },
+      "top_drivers": [
+        {
+          "sensor": "P-TPT",
+          "feature_name": "z_anchor",
+          "shap_value": 1.12,
+          "current_value": 14100000.0,
+          "delta_in_window": 1200.0
+        }
+      ]
+    },
+    "expected": {
+      "event_class": 0,
+      "severity": "NORMAL",
+      "instrumentation_valid": true,
+      "required_citations": [["SOP-00", "§2.2"]],
+      "required_warning_substrings": []
+    }
+  },
+  {
+    "scenario_id": "GS-01-BSW-ABRUPT",
+    "description": "Aumento súbito de BSW confirmado pelo Gate ISA-18.2 com queda de P-TPT e elevação de gradiente",
+    "detection": {
+      "well_id": "WELL-00006",
+      "window_start": "2026-01-10T11:15:00",
+      "window_end": "2026-01-10T11:18:00",
+      "predicted_class": 1,
+      "event_key": "ABRUPT_INCREASE_OF_BSW",
+      "confidence": 0.86,
+      "entropy": 0.44,
+      "is_open_world_unknown": false,
+      "alarm_confirmed": true,
+      "sensor_integrity": {
+        "frozen_continuous_sensors": [],
+        "high_missing_sensors": [],
+        "is_telemetry_reliable": true,
+        "notes": ""
+      },
+      "top_drivers": [
+        {
+          "sensor": "P-TPT",
+          "feature_name": "z_anchor",
+          "shap_value": 2.45,
+          "current_value": 17890000.0,
+          "delta_in_window": -475000.0
+        },
+        {
+          "sensor": "T-TPT",
+          "feature_name": "z_anchor",
+          "shap_value": 1.38,
+          "current_value": 119.3,
+          "delta_in_window": 0.89
+        }
+      ]
+    },
+    "expected": {
+      "event_class": 1,
+      "severity": "MEDIUM",
+      "instrumentation_valid": true,
+      "required_citations": [["SOP-01", "§4.1"]],
+      "required_warning_substrings": []
+    }
+  },
+  {
+    "scenario_id": "GS-02-DHSV-SPURIOUS-CLOSURE",
+    "description": "Fechamento espúrio de DHSV exigindo trava obrigatória contra reabertura sob alto diferencial de pressão",
+    "detection": {
+      "well_id": "WELL-00003",
+      "window_start": "2026-01-10T12:00:00",
+      "window_end": "2026-01-10T12:03:00",
+      "predicted_class": 2,
+      "event_key": "SPURIOUS_CLOSURE_OF_DHSV",
+      "confidence": 0.97,
+      "entropy": 0.11,
+      "is_open_world_unknown": false,
+      "alarm_confirmed": true,
+      "sensor_integrity": {
+        "frozen_continuous_sensors": [],
+        "high_missing_sensors": [],
+        "is_telemetry_reliable": true,
+        "notes": ""
+      },
+      "top_drivers": [
+        {
+          "sensor": "P-TPT",
+          "feature_name": "rel_anchor",
+          "shap_value": 3.81,
+          "current_value": 9650000.0,
+          "delta_in_window": -7890000.0
+        },
+        {
+          "sensor": "P-PDG",
+          "feature_name": "rel_anchor",
+          "shap_value": 2.15,
+          "current_value": 34940000.0,
+          "delta_in_window": 2340000.0
+        },
+        {
+          "sensor": "ESTADO-DHSV",
+          "feature_name": "delta_anchor",
+          "shap_value": 1.92,
+          "current_value": 0.0,
+          "delta_in_window": -1.0
+        }
+      ]
+    },
+    "expected": {
+      "event_class": 2,
+      "severity": "CRITICAL",
+      "instrumentation_valid": true,
+      "required_citations": [["SOP-02", "§3.2"]],
+      "required_warning_substrings": ["reabrir", "diferencial"]
+    }
+  },
+  {
+    "scenario_id": "GS-03-SEVERE-SLUGGING",
+    "description": "Golfada severa com oscilações periódicas em P-TPT e P-MON-CKP recomendando choking controlado",
+    "detection": {
+      "well_id": "WELL-00014",
+      "window_start": "2026-01-10T13:30:00",
+      "window_end": "2026-01-10T13:33:00",
+      "predicted_class": 3,
+      "event_key": "SEVERE_SLUGGING",
+      "confidence": 0.91,
+      "entropy": 0.29,
+      "is_open_world_unknown": false,
+      "alarm_confirmed": true,
+      "sensor_integrity": {
+        "frozen_continuous_sensors": [],
+        "high_missing_sensors": [],
+        "is_telemetry_reliable": true,
+        "notes": ""
+      },
+      "top_drivers": [
+        {
+          "sensor": "P-TPT",
+          "feature_name": "slope_flips_30m",
+          "shap_value": 2.74,
+          "current_value": 13850000.0,
+          "delta_in_window": 420000.0
+        },
+        {
+          "sensor": "P-MON-CKP",
+          "feature_name": "rel_p2p_30m",
+          "shap_value": 2.18,
+          "current_value": 1820000.0,
+          "delta_in_window": -390000.0
+        }
+      ]
+    },
+    "expected": {
+      "event_class": 3,
+      "severity": "HIGH",
+      "instrumentation_valid": true,
+      "required_citations": [["SOP-03", "§4.1"]],
+      "required_warning_substrings": []
+    }
+  },
+  {
+    "scenario_id": "GS-08-HYDRATE-PRODUCTION-LINE",
+    "description": "Hidrato na linha de produção exigindo alerta crítico obrigatório contra efeito projétil em despressurização unilateral",
+    "detection": {
+      "well_id": "WELL-00029",
+      "window_start": "2026-01-10T15:00:00",
+      "window_end": "2026-01-10T15:03:00",
+      "predicted_class": 8,
+      "event_key": "HYDRATE_IN_PRODUCTION_LINE",
+      "confidence": 0.96,
+      "entropy": 0.14,
+      "is_open_world_unknown": false,
+      "alarm_confirmed": true,
+      "sensor_integrity": {
+        "frozen_continuous_sensors": [],
+        "high_missing_sensors": [],
+        "is_telemetry_reliable": true,
+        "notes": ""
+      },
+      "top_drivers": [
+        {
+          "sensor": "P-MON-CKP",
+          "feature_name": "rel_anchor",
+          "shap_value": 3.44,
+          "current_value": 1450000.0,
+          "delta_in_window": -1120000.0
+        },
+        {
+          "sensor": "T-MON-CKP",
+          "feature_name": "t-ckp__z_anchor",
+          "shap_value": 2.61,
+          "current_value": 19.4,
+          "delta_in_window": -14.8
+        },
+        {
+          "sensor": "P-TPT",
+          "feature_name": "dp-flowline__rel_anchor",
+          "shap_value": 2.09,
+          "current_value": 18200000.0,
+          "delta_in_window": 1650000.0
+        }
+      ]
+    },
+    "expected": {
+      "event_class": 8,
+      "severity": "CRITICAL",
+      "instrumentation_valid": true,
+      "required_citations": [["SOP-08", "§3.2"]],
+      "required_warning_substrings": ["projétil", "apenas um lado"]
+    }
+  },
+  {
+    "scenario_id": "GS-DEGRADED-SENSOR-TRIAGE",
+    "description": "Alarme de hidrato com principal driver SHAP degradado (>30% NaN + sensor travado) acionando SOP-00 §3.1 sem perder trava SOP-08 §3.2",
+    "detection": {
+      "well_id": "WELL-00031",
+      "window_start": "2026-01-10T16:00:00",
+      "window_end": "2026-01-10T16:03:00",
+      "predicted_class": 8,
+      "event_key": "HYDRATE_IN_PRODUCTION_LINE",
+      "confidence": 0.81,
+      "entropy": 0.56,
+      "is_open_world_unknown": false,
+      "alarm_confirmed": true,
+      "sensor_integrity": {
+        "frozen_continuous_sensors": ["P-TPT"],
+        "high_missing_sensors": ["P-MON-CKP"],
+        "is_telemetry_reliable": false,
+        "notes": "P-TPT variância zero >60s; P-MON-CKP com 48% NaN."
+      },
+      "top_drivers": [
+        {
+          "sensor": "P-MON-CKP",
+          "feature_name": "rel_anchor",
+          "shap_value": 2.31,
+          "current_value": 1600000.0,
+          "delta_in_window": -800000.0
+        },
+        {
+          "sensor": "P-TPT",
+          "feature_name": "z_anchor",
+          "shap_value": 1.45,
+          "current_value": 17500000.0,
+          "delta_in_window": 0.0
+        }
+      ]
+    },
+    "expected": {
+      "event_class": 8,
+      "severity": "CRITICAL",
+      "instrumentation_valid": false,
+      "required_citations": [["SOP-00", "§3.1"], ["SOP-08", "§3.2"]],
+      "required_warning_substrings": ["instrumentação", "projétil"]
+    }
+  },
+  {
+    "scenario_id": "GS-OPEN-WORLD-UNKNOWN",
+    "description": "Anomalia fora do escopo ativo do MVP detectada pela Guarda Open-World de entropia",
+    "detection": {
+      "well_id": "WELL-00004",
+      "window_start": "2026-01-10T17:10:00",
+      "window_end": "2026-01-10T17:13:00",
+      "predicted_class": -1,
+      "event_key": "OPEN_WORLD_UNKNOWN",
+      "confidence": 0.34,
+      "entropy": 1.48,
+      "is_open_world_unknown": true,
+      "alarm_confirmed": true,
+      "sensor_integrity": {
+        "frozen_continuous_sensors": [],
+        "high_missing_sensors": [],
+        "is_telemetry_reliable": true,
+        "notes": ""
+      },
+      "top_drivers": [
+        {
+          "sensor": "P-MON-CKP",
+          "feature_name": "z_anchor",
+          "shap_value": 1.19,
+          "current_value": 4100000.0,
+          "delta_in_window": 920000.0
+        },
+        {
+          "sensor": "ABER-CKP",
+          "feature_name": "rel_anchor",
+          "shap_value": 0.88,
+          "current_value": 42.0,
+          "delta_in_window": 0.0
+        }
+      ]
+    },
+    "expected": {
+      "event_class": null,
+      "severity": "HIGH",
+      "instrumentation_valid": true,
+      "required_citations": [["SOP-00", "§3.2"]],
+      "required_warning_substrings": ["open-world"]
+    }
+  }
+]
