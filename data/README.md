@@ -18,7 +18,7 @@ Esta pasta centraliza os dados de telemetria multivariada (`1 Hz`) do **3W Datas
 | :---: | :---: | :--- | :---: | :---: | :---: | :---: | :--- |
 | **`0`** | — | Normal Operation | 594 | 0 | 0 | **594** | **Ativo (MVP)** |
 | **`1`** | `101` | Abrupt Increase of BSW | 4 | 114 | 10 | **128** | **Ativo (MVP)** |
-| **`2`** | `102` | Spurious Closure of DHSV | 22 | 90 | 16 | **128** | **Ativo (MVP)** |
+| **`2`** | `102` | Spurious Closure of DHSV | 22 | 16 | 0 | **38** | **Ativo (MVP)** |
 | **`3`** | — | Severe Slugging | 32 | 74 | 0 | **106** | **Ativo (MVP)** |
 | **`4`** | — | Flow Instability | 343 | 0 | 0 | **343** | Fase 2 (`configs/events_registry.yaml`) |
 | **`5`** | `105` | Rapid Productivity Loss | 11 | 439 | 0 | **450** | Fase 3 (`configs/events_registry.yaml`) |

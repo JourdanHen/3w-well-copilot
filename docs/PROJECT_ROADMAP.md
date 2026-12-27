@@ -8,16 +8,16 @@
 
 ## Onde Estamos Agora
 
-- **Posição Atual:** `M0 Concluído` (Fundação, arquitetura extensível `0..9`, base Petrobras 3W v2.0.0 local, SOPs iniciais, 24 sínteses acadêmicas em `.md` e repositório GitHub)
-- **Próxima Etapa Imediata:** **`M1` — Ambiente Python 3.12 (`uv`), Split *Anti-Leakage* por Poço e Motor de Replay `1 Hz` (Camada 1)**
+- **Posição Atual:** `M2 Concluído` (Limpeza *valve-aware*, 131 features causais multiescala com `T-CKP` unificado e roteamento nativo de `NaN` + *sensor-dropout*, benchmark `LightGBM` vs `XGBoost` vs `RandomForest`, `TreeSHAP` em `11,98 ms/janela`, `Test REAL Macro-F1 = 0,6293` e `Test MIXED Macro-F1 = 0,9664`, notebooks `02` e `03` executados e `12 passed` em `pytest` + `ruff`)
+- **Próxima Etapa Imediata:** **`M3` — Máquina de Estados de Alarme `ISA-18.2` & Guarda *Open-World* (Camada 2B)**
 - **Repositório Oficial:** [github.com/JourdanHen/3w-well-copilot](https://github.com/JourdanHen/3w-well-copilot)
 
 | Marco | Etapa | Status | Progresso | Entregável-Chave |
 | :---: | :--- | :---: | :---: | :--- |
 | **`M0`** | Fundação, Base 3W v2.0.0, Docs `.md` e GitHub | ✅ Concluído | `100%` | Estrutura extensível, `events_registry.yaml`, 5 SOPs, 24 `.md` acadêmicos, repo `main` |
-| **`M1`** | Ambiente Python (`uv`), EDA, Split e Replay `1 Hz` | 🔜 Próxima Etapa | `0%` | `.venv` Python 3.12, `loader.py`, `splitter.py`, `stream.py` + testes |
-| **`M2`** | Limpeza *Valve-Aware*, Features e `LightGBM` + `TreeSHAP` | ⏳ Planejado | `0%` | `health.py`, `features.py`, `classifier.py`, `explainer.py`, `metrics_report.json` |
-| **`M3`** | Gate de Alarme `ISA-18.2` & Guarda *Open-World* | ⏳ Planejado | `0%` | `alarm_gate.py` (*k-de-n*, histerese, *cooldown*, entropia) + testes |
+| **`M1`** | Ambiente Python (`uv`), EDA, Split e Replay `1 Hz` | ✅ Concluído | `100%` | `.venv` Python 3.12, `loader.py`, `splitter.py`, `stream.py`, `01_eda_3w_v2.ipynb` + 7 testes |
+| **`M2`** | Limpeza *Valve-Aware*, Features e `LightGBM` + `TreeSHAP` | ✅ Concluído | `100%` | `health.py`, `features.py`, `classifier.py`, `explainer.py`, `metrics_report.json`, notebooks `02`–`03` |
+| **`M3`** | Gate de Alarme `ISA-18.2` & Guarda *Open-World* | 🔜 Próxima Etapa | `0%` | `alarm_gate.py` (*k-de-n*, histerese, *cooldown*, entropia) + testes |
 | **`M4`** | Hybrid RAG (`BM25 + Dense`) e Agente de Diagnóstico | ⏳ Planejado | `0%` | `rag.py`, `tools.py`, `copilot.py`, `golden_scenarios.json` + evals |
 | **`M5`** | API Streaming (`FastAPI`) e UI Sala de Controle (`React`) | ⏳ Planejado | `0%` | `api/app.py` (SSE/WS) + `frontend/` React/TS/Vite/Tailwind |
 | **`M6`** | Hardening, CI, Demo Visual e Expansão (`4, 5, 6, 7, 9`) | ⏳ Planejado | `0%` | `.github/workflows/ci.yml`, GIF/vídeo no `README.md`, Fases 2 e 3 prontas |
@@ -70,32 +70,32 @@ O **3W Well Copilot** será considerado concluído (versão `v1.0.0` do MVP esca
 
 ---
 
-### `M1` — Ambiente Python 3.12 (`uv`), EDA Dirigida, Split *Anti-Leakage* e Replay `1 Hz` (Camada 1) 🔜 Próxima Etapa
+### `M1` — Ambiente Python 3.12 (`uv`), EDA Dirigida, Split *Anti-Leakage* e Replay `1 Hz` (Camada 1) ✅ Concluído
 
-- [ ] Provisionar ambiente virtual Python `3.12` com `uv` (`uv venv --python 3.12 .venv` + instalação editável `.[agent,viz,dev]` + `external/petrobras-3w`).
-- [ ] Rodar `pytest tests/test_registry.py` verde pela primeira vez.
-- [ ] Criar `notebooks/01_eda_3w_v2.ipynb` validando taxa de `NaN`, sensores contínuos vs. `ESTADO-*`, distribuição de duração e presença de transientes (`101, 102, 108`) nas classes do MVP.
-- [ ] Implementar `src/well_copilot/replay/loader.py` (leitura de metadados, origem `WELL`/`SIMULATED`/`DRAWN` e normalização de rótulos).
-- [ ] Implementar `src/well_copilot/replay/splitter.py` (*split* estrito por arquivo/poço-evento + modo *Sim-to-Real*).
-- [ ] Implementar `src/well_copilot/replay/stream.py` (gerador causal de janelas deslizantes `180 s` / passo `15 s` com controle de velocidade).
-- [ ] Criar `tests/test_replay_and_split.py`.
+- [x] Provisionar ambiente virtual Python `3.12` com `uv` (`uv venv --python 3.12 .venv` + instalação editável `.[viz,dev]` + `threewtoolkit==3.4.1`).
+- [x] Rodar `pytest tests/test_registry.py` verde pela primeira vez.
+- [x] Criar e executar [`notebooks/01_eda_3w_v2.ipynb`](../notebooks/01_eda_3w_v2.ipynb) validando taxa de `NaN`, sensores contínuos vs. `ESTADO-*`, distribuição de poços reais por classe e presença de transientes (`101, 102, 108`) nas classes do MVP.
+- [x] Implementar [`src/well_copilot/replay/loader.py`](../src/well_copilot/replay/loader.py) (leitura de metadados sem colisão de `SIMULATED_00001.parquet` entre classes, origem `real`/`simulated`/`drawn`, separação de `state` fora das 27 features e normalização de rótulos).
+- [x] Implementar [`src/well_copilot/replay/splitter.py`](../src/well_copilot/replay/splitter.py) (*split* estrito por arquivo e por par `(well_id, event_class)` + propriedades *Sim-to-Real*).
+- [x] Implementar [`src/well_copilot/replay/stream.py`](../src/well_copilot/replay/stream.py) (gerador síncrono e assíncrono causal de janelas deslizantes `180 s` / passo `15 s` com controle de velocidade e `pause_event`).
+- [x] Criar e validar [`tests/test_replay_and_split.py`](../tests/test_replay_and_split.py) (`7 passed`, `ruff check` limpo).
 
 **Critério de Validação (*Exit Gate* `M1`):**
-- `pytest tests/test_replay_and_split.py` passa provando **interseção zero** de arquivos e de pares `(well_id, event_class)` entre treino e teste.
+- `pytest tests/test_replay_and_split.py` passa provando **interseção zero** de arquivos e de pares `(well_id, event_class)` entre `train`, `val` e `test` tanto no MVP (`961` arquivos) quanto nas 10 classes completas (`2.228` arquivos), com todas as classes representadas por poços reais inéditos no conjunto de teste.
 - *Smoke test* do `stream.py` percorre as 5 amostras de `data/samples/` (`0, 1, 2, 3, 8`) emitindo timestamps estritamente crescentes e zero *look-ahead*.
 
 **Próxima etapa após `M1`:** `M2`.
 
 ---
 
-### `M2` — Limpeza *Valve-Aware*, Extração de Features e `LightGBM` + `TreeSHAP` (Camada 2A)
+### `M2` — Limpeza *Valve-Aware*, Extração de Features e `LightGBM` + `TreeSHAP` (Camada 2A) ✅ Concluído
 
-- [ ] Implementar `src/well_copilot/detection/health.py` (checagem *valve-aware*: variância zero em `60 s` e `% NaN > 30%` apenas nos 18 canais contínuos; nunca acusar *frozen sensor* nas 9 válvulas `ESTADO-*`).
-- [ ] Implementar `src/well_copilot/detection/features.py` (estatísticas móveis, inclinação linear, taxa de variação, gradientes físicos ex.: `P-PDG - P-TPT`, `P-TPT - P-MON-CKP`, e energia *wavelet* via `PyWavelets`).
-- [ ] Implementar `src/well_copilot/detection/classifier.py` (interface unificada para `RandomForest`, `LightGBM` e `XGBoost` parametrizada por `events_registry.yaml`).
-- [ ] Implementar `src/well_copilot/detection/explainer.py` (extração `TreeSHAP` dos *top-5* `FeatureContribution` + valor atual e $\Delta$ físico na janela).
-- [ ] Criar `scripts/train_detector.py` e `notebooks/02_feature_engineering_and_split.ipynb` + `notebooks/03_ml_benchmark_and_shap.ipynb`.
-- [ ] Salvar artefatos em `models/` e relatório comparativo `models/metrics_report.json`.
+- [x] Implementar [`src/well_copilot/detection/health.py`](../src/well_copilot/detection/health.py) (checagem *valve-aware*: variância zero em `60 s` e `% NaN > 30%` apenas nos 18 canais contínuos; nunca acusar *frozen sensor* nas 9 válvulas `ESTADO-*`).
+- [x] Implementar [`src/well_copilot/detection/features.py`](../src/well_copilot/detection/features.py) (131 atributos causais multiescala: desvios relativos à âncora, derivadas, gradientes físicos `DP-WELLBORE` e `DP-FLOWLINE`, unificação termodinâmica `T-CKP`, energia *wavelet* `db2` e roteamento nativo de `NaN` para canais mortos/ausentes).
+- [x] Implementar [`src/well_copilot/detection/classifier.py`](../src/well_copilot/detection/classifier.py) (interface unificada para `RandomForest`, `LightGBM` e `XGBoost` parametrizada por `events_registry.yaml` + avaliação temporal `Lead Time` e `SoftED`).
+- [x] Implementar [`src/well_copilot/detection/explainer.py`](../src/well_copilot/detection/explainer.py) (extração `TreeSHAP` nativa via LightGBM C++ `pred_contrib=True` retornando *top-5* `FeatureContribution` + valor atual e $\Delta$ físico na janela).
+- [x] Criar [`scripts/train_detector.py`](../scripts/train_detector.py) e executar [`notebooks/02_feature_engineering_and_split.ipynb`](../notebooks/02_feature_engineering_and_split.ipynb) + [`notebooks/03_ml_benchmark_and_shap.ipynb`](../notebooks/03_ml_benchmark_and_shap.ipynb).
+- [x] Salvar artefatos em `models/` e relatório comparativo [`models/metrics_report.json`](../models/metrics_report.json).
 
 **Critério de Validação (*Exit Gate* `M2`):**
 - Testes unitários comprovam **zero falso *frozen sensor*** em instâncias com `ESTADO-DHSV = 1.0` constante.
@@ -106,7 +106,7 @@ O **3W Well Copilot** será considerado concluído (versão `v1.0.0` do MVP esca
 
 ---
 
-### `M3` — Máquina de Estados de Alarme `ISA-18.2` & Guarda *Open-World* (Camada 2B)
+### `M3` — Máquina de Estados de Alarme `ISA-18.2` & Guarda *Open-World* (Camada 2B) 🔜 Próxima Etapa
 
 - [ ] Implementar `src/well_copilot/detection/alarm_gate.py` (confirmação *k-de-n* `[3, 5]`, limiar `min_confidence: 0.70`, histerese de retorno ao normal, `cooldown_seconds: 60` e entropia máxima `open_world_max_entropy: 1.35`).
 - [ ] Integrar saída de `classifier.py` + `health.py` + `explainer.py` + `alarm_gate.py` emitindo o contrato `DetectionResult` completo.
@@ -171,4 +171,6 @@ O **3W Well Copilot** será considerado concluído (versão `v1.0.0` do MVP esca
 
 | Data | Marco | Resumo do Avanço |
 | :---: | :---: | :--- |
+| `2026-12-26` | **`M2`** | Camada 2A concluída e validada (`12 passed`, `ruff` limpo): `health.py` (*valve-aware* vetorizado), `features.py` (131 features causais multiescala com `T-CKP` unificado, `DP-WELLBORE`/`DP-FLOWLINE`, *wavelet* `db2` e `NaN` nativo para canais mortos), `classifier.py` (`LightGBM`, `XGBoost`, `RandomForest` + `Lead Time` e `SoftED`) e `explainer.py` (`TreeSHAP` C++ nativo). Treino balanceado por `(classe, fonte, poço)` + *sensor-dropout* atingiu `LightGBM Test REAL Macro-F1 = 0,6293` (`SoftED-F1 = 0,7143`, `XGBoost = 0,6464`, `RF = 0,5542`), `Test MIXED Macro-F1 = 0,9664`, `Lead Time = 42.626,6 s` e latência `3,10 ms` (`11,98 ms` com `TreeSHAP`, abaixo do gate `< 15 ms`). Notebooks `02` e `03` executados e `models/metrics_report.json` gerado. |
+| `2026-12-26` | **`M1`** | Ambiente Python `3.12.16` provisionado via `uv` (`.venv` + `threewtoolkit==3.4.1`); implementados `loader.py` (isolando `state` fora das 27 variáveis e evitando colisão de nomes `SIMULATED_00001.parquet`), `splitter.py` (0 interseção de `(well_id, event_class)` nos 2.228 arquivos) e `stream.py` (replay causal síncrono e assíncrono `180 s / 15 s`); executado `notebooks/01_eda_3w_v2.ipynb` e validados 7 testes em `pytest` + `ruff`. |
 | `2026-12-26` | **`M0`** | Fundação concluída: arquitetura em 4 camadas + Gate `ISA-18.2`, catálogo extensível `0..9`, download local do 3W Dataset v2.0.0 (`1,85 GB`, `2.228` `.parquet`) e `ThreeWToolkit` v3.4.1, 5 SOPs iniciais + template, conversão paralela de 24 PDFs acadêmicos para `.md` em `docs/references/academic_md/`, criação deste roadmap e publicação inicial em `JourdanHen/3w-well-copilot`. |

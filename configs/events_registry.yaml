@@ -97,7 +97,7 @@ events:
     transient_code: 102
     domain: "Well Integrity"
     default_severity: "CRITICAL"
-    instances_v2: { real: 22, simulated: 90, drawn: 16, total: 128 }
+    instances_v2: { real: 22, simulated: 16, drawn: 0, total: 38 }
     primary_sensors: ["ESTADO-DHSV", "P-PDG", "P-TPT", "T-TPT", "P-MON-CKP"]
     physical_signature: "Queda abrupta de pressão e temperatura a jusante da válvula (P-TPT, P-MON-CKP, T-TPT) combinada com pressurização (build-up) a montante no fundo (P-PDG)."
     sop_file: "SOP-02-Fechamento-Espurio-DHSV.md"

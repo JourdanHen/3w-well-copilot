@@ -1,0 +1,1069 @@
+{
+  "project": "3W Well Copilot",
+  "milestone": "M2",
+  "dataset_version": "2.0.0",
+  "active_classes": [
+    0,
+    1,
+    2,
+    3,
+    8
+  ],
+  "window_seconds": 180,
+  "eval_step_seconds": 30,
+  "n_features": 131,
+  "primary_model": "lightgbm",
+  "online_latency_ms": {
+    "predict_only_mean_ms": 3.098,
+    "predict_only_p95_ms": 5.275,
+    "predict_plus_treeshap_mean_ms": 11.983,
+    "predict_plus_treeshap_p95_ms": 16.794
+  },
+  "models_comparison": {
+    "lightgbm": {
+      "artifact": "models/lgbm_detector_mvp.joblib",
+      "fit_seconds": 21.75,
+      "val_real_only": {
+        "n_episodes": 92,
+        "n_windows": 13778,
+        "macro_f1": 0.6112,
+        "weighted_f1": 0.7938,
+        "balanced_accuracy": 0.906,
+        "per_class": {
+          "0": {
+            "precision": 0.9998,
+            "recall": 0.6572,
+            "f1": 0.7931,
+            "support_windows": 13365
+          },
+          "1": {
+            "precision": 0.336,
+            "recall": 1.0,
+            "f1": 0.503,
+            "support_windows": 42
+          },
+          "2": {
+            "precision": 1.0,
+            "recall": 0.971,
+            "f1": 0.9853,
+            "support_windows": 138
+          },
+          "3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support_windows": 0
+          },
+          "8": {
+            "precision": 0.6339,
+            "recall": 0.9957,
+            "f1": 0.7746,
+            "support_windows": 233
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1,
+            2,
+            3,
+            8
+          ],
+          "matrix": [
+            [
+              8784,
+              82,
+              0,
+              4365,
+              134
+            ],
+            [
+              0,
+              42,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              134,
+              2,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              232
+            ]
+          ]
+        },
+        "early_detection": {
+          "anomaly_episodes_total": 6,
+          "anomaly_episodes_detected": 6,
+          "episode_recall": 1.0,
+          "transient_episodes_total": 6,
+          "detected_during_transient": 6,
+          "transient_early_detection_rate": 1.0,
+          "mean_lead_time_before_steady_sec": 31033.83,
+          "median_lead_time_before_steady_sec": 7755.0,
+          "mean_delay_from_onset_sec": 155.0
+        },
+        "soft_ed": {
+          "tolerance_sec": 600.0,
+          "soft_precision": 0.1091,
+          "soft_recall": 1.0,
+          "soft_f1": 0.1967,
+          "normal_episodes_false_alarm_rate": 0.5698
+        }
+      },
+      "test_real_only": {
+        "n_episodes": 100,
+        "n_windows": 37065,
+        "macro_f1": 0.6293,
+        "weighted_f1": 0.9641,
+        "balanced_accuracy": 0.6073,
+        "per_class": {
+          "0": {
+            "precision": 0.9818,
+            "recall": 0.9862,
+            "f1": 0.984,
+            "support_windows": 34553
+          },
+          "1": {
+            "precision": 0.0096,
+            "recall": 0.0093,
+            "f1": 0.0095,
+            "support_windows": 322
+          },
+          "2": {
+            "precision": 1.0,
+            "recall": 0.6677,
+            "f1": 0.8008,
+            "support_windows": 623
+          },
+          "3": {
+            "precision": 0.3412,
+            "recall": 0.4036,
+            "f1": 0.3698,
+            "support_windows": 503
+          },
+          "8": {
+            "precision": 0.9952,
+            "recall": 0.9699,
+            "f1": 0.9824,
+            "support_windows": 1064
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1,
+            2,
+            3,
+            8
+          ],
+          "matrix": [
+            [
+              34075,
+              308,
+              0,
+              165,
+              5
+            ],
+            [
+              319,
+              3,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              416,
+              203,
+              0
+            ],
+            [
+              300,
+              0,
+              0,
+              203,
+              0
+            ],
+            [
+              8,
+              0,
+              0,
+              24,
+              1032
+            ]
+          ]
+        },
+        "early_detection": {
+          "anomaly_episodes_total": 7,
+          "anomaly_episodes_detected": 6,
+          "episode_recall": 0.8571,
+          "transient_episodes_total": 6,
+          "detected_during_transient": 5,
+          "transient_early_detection_rate": 0.8333,
+          "mean_lead_time_before_steady_sec": 123198.0,
+          "median_lead_time_before_steady_sec": 6630.0,
+          "mean_delay_from_onset_sec": 1120.0
+        },
+        "soft_ed": {
+          "tolerance_sec": 600.0,
+          "soft_precision": 0.7143,
+          "soft_recall": 0.7143,
+          "soft_f1": 0.7143,
+          "normal_episodes_false_alarm_rate": 0.0215
+        }
+      },
+      "test_mixed": {
+        "n_episodes": 142,
+        "n_windows": 62265,
+        "macro_f1": 0.9664,
+        "weighted_f1": 0.978,
+        "balanced_accuracy": 0.9558,
+        "per_class": {
+          "0": {
+            "precision": 0.9819,
+            "recall": 0.9867,
+            "f1": 0.9843,
+            "support_windows": 36048
+          },
+          "1": {
+            "precision": 0.9675,
+            "recall": 0.9654,
+            "f1": 0.9664,
+            "support_windows": 9617
+          },
+          "2": {
+            "precision": 1.0,
+            "recall": 0.8754,
+            "f1": 0.9335,
+            "support_windows": 1677
+          },
+          "3": {
+            "precision": 0.9454,
+            "recall": 0.9572,
+            "f1": 0.9512,
+            "support_windows": 7103
+          },
+          "8": {
+            "precision": 0.999,
+            "recall": 0.9944,
+            "f1": 0.9967,
+            "support_windows": 7820
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1,
+            2,
+            3,
+            8
+          ],
+          "matrix": [
+            [
+              35570,
+              308,
+              0,
+              165,
+              5
+            ],
+            [
+              329,
+              9284,
+              0,
+              1,
+              3
+            ],
+            [
+              6,
+              0,
+              1468,
+              203,
+              0
+            ],
+            [
+              300,
+              4,
+              0,
+              6799,
+              0
+            ],
+            [
+              20,
+              0,
+              0,
+              24,
+              7776
+            ]
+          ]
+        },
+        "early_detection": {
+          "anomaly_episodes_total": 49,
+          "anomaly_episodes_detected": 48,
+          "episode_recall": 0.9796,
+          "transient_episodes_total": 37,
+          "detected_during_transient": 36,
+          "transient_early_detection_rate": 0.973,
+          "mean_lead_time_before_steady_sec": 42626.64,
+          "median_lead_time_before_steady_sec": 19170.0,
+          "mean_delay_from_onset_sec": 180.0
+        },
+        "soft_ed": {
+          "tolerance_sec": 600.0,
+          "soft_precision": 0.9592,
+          "soft_recall": 0.9592,
+          "soft_f1": 0.9592,
+          "normal_episodes_false_alarm_rate": 0.0215
+        }
+      }
+    },
+    "xgboost": {
+      "artifact": "models/xgb_detector_mvp.joblib",
+      "fit_seconds": 27.33,
+      "val_real_only": {
+        "n_episodes": 92,
+        "n_windows": 13778,
+        "macro_f1": 0.6254,
+        "weighted_f1": 0.853,
+        "balanced_accuracy": 0.9299,
+        "per_class": {
+          "0": {
+            "precision": 0.9998,
+            "recall": 0.7455,
+            "f1": 0.8541,
+            "support_windows": 13365
+          },
+          "1": {
+            "precision": 0.3415,
+            "recall": 1.0,
+            "f1": 0.5091,
+            "support_windows": 42
+          },
+          "2": {
+            "precision": 1.0,
+            "recall": 0.9783,
+            "f1": 0.989,
+            "support_windows": 138
+          },
+          "3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support_windows": 0
+          },
+          "8": {
+            "precision": 0.6339,
+            "recall": 0.9957,
+            "f1": 0.7746,
+            "support_windows": 233
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1,
+            2,
+            3,
+            8
+          ],
+          "matrix": [
+            [
+              9963,
+              80,
+              0,
+              3188,
+              134
+            ],
+            [
+              0,
+              42,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              1,
+              135,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              232
+            ]
+          ]
+        },
+        "early_detection": {
+          "anomaly_episodes_total": 6,
+          "anomaly_episodes_detected": 6,
+          "episode_recall": 1.0,
+          "transient_episodes_total": 6,
+          "detected_during_transient": 6,
+          "transient_early_detection_rate": 1.0,
+          "mean_lead_time_before_steady_sec": 31033.83,
+          "median_lead_time_before_steady_sec": 7755.0,
+          "mean_delay_from_onset_sec": 155.0
+        },
+        "soft_ed": {
+          "tolerance_sec": 600.0,
+          "soft_precision": 0.1154,
+          "soft_recall": 1.0,
+          "soft_f1": 0.2069,
+          "normal_episodes_false_alarm_rate": 0.5349
+        }
+      },
+      "test_real_only": {
+        "n_episodes": 100,
+        "n_windows": 37065,
+        "macro_f1": 0.6464,
+        "weighted_f1": 0.9654,
+        "balanced_accuracy": 0.6274,
+        "per_class": {
+          "0": {
+            "precision": 0.9835,
+            "recall": 0.9864,
+            "f1": 0.9849,
+            "support_windows": 34553
+          },
+          "1": {
+            "precision": 0.0828,
+            "recall": 0.0839,
+            "f1": 0.0833,
+            "support_windows": 322
+          },
+          "2": {
+            "precision": 1.0,
+            "recall": 0.6726,
+            "f1": 0.8042,
+            "support_windows": 623
+          },
+          "3": {
+            "precision": 0.35,
+            "recall": 0.4732,
+            "f1": 0.4024,
+            "support_windows": 503
+          },
+          "8": {
+            "precision": 0.9959,
+            "recall": 0.9211,
+            "f1": 0.957,
+            "support_windows": 1064
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1,
+            2,
+            3,
+            8
+          ],
+          "matrix": [
+            [
+              34083,
+              299,
+              0,
+              167,
+              4
+            ],
+            [
+              295,
+              27,
+              0,
+              0,
+              0
+            ],
+            [
+              4,
+              0,
+              419,
+              200,
+              0
+            ],
+            [
+              265,
+              0,
+              0,
+              238,
+              0
+            ],
+            [
+              9,
+              0,
+              0,
+              75,
+              980
+            ]
+          ]
+        },
+        "early_detection": {
+          "anomaly_episodes_total": 7,
+          "anomaly_episodes_detected": 6,
+          "episode_recall": 0.8571,
+          "transient_episodes_total": 6,
+          "detected_during_transient": 5,
+          "transient_early_detection_rate": 0.8333,
+          "mean_lead_time_before_steady_sec": 123186.0,
+          "median_lead_time_before_steady_sec": 6720.0,
+          "mean_delay_from_onset_sec": 1120.0
+        },
+        "soft_ed": {
+          "tolerance_sec": 600.0,
+          "soft_precision": 0.7143,
+          "soft_recall": 0.7143,
+          "soft_f1": 0.7143,
+          "normal_episodes_false_alarm_rate": 0.0215
+        }
+      },
+      "test_mixed": {
+        "n_episodes": 142,
+        "n_windows": 62265,
+        "macro_f1": 0.9663,
+        "weighted_f1": 0.9782,
+        "balanced_accuracy": 0.9563,
+        "per_class": {
+          "0": {
+            "precision": 0.9835,
+            "recall": 0.987,
+            "f1": 0.9852,
+            "support_windows": 36048
+          },
+          "1": {
+            "precision": 0.9685,
+            "recall": 0.9675,
+            "f1": 0.968,
+            "support_windows": 9617
+          },
+          "2": {
+            "precision": 1.0,
+            "recall": 0.8772,
+            "f1": 0.9346,
+            "support_windows": 1677
+          },
+          "3": {
+            "precision": 0.939,
+            "recall": 0.9621,
+            "f1": 0.9504,
+            "support_windows": 7103
+          },
+          "8": {
+            "precision": 0.9988,
+            "recall": 0.9877,
+            "f1": 0.9932,
+            "support_windows": 7820
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1,
+            2,
+            3,
+            8
+          ],
+          "matrix": [
+            [
+              35578,
+              299,
+              0,
+              167,
+              4
+            ],
+            [
+              306,
+              9304,
+              0,
+              2,
+              5
+            ],
+            [
+              6,
+              0,
+              1471,
+              200,
+              0
+            ],
+            [
+              265,
+              4,
+              0,
+              6834,
+              0
+            ],
+            [
+              21,
+              0,
+              0,
+              75,
+              7724
+            ]
+          ]
+        },
+        "early_detection": {
+          "anomaly_episodes_total": 49,
+          "anomaly_episodes_detected": 48,
+          "episode_recall": 0.9796,
+          "transient_episodes_total": 37,
+          "detected_during_transient": 36,
+          "transient_early_detection_rate": 0.973,
+          "mean_lead_time_before_steady_sec": 42621.64,
+          "median_lead_time_before_steady_sec": 19170.0,
+          "mean_delay_from_onset_sec": 182.5
+        },
+        "soft_ed": {
+          "tolerance_sec": 600.0,
+          "soft_precision": 0.9592,
+          "soft_recall": 0.9592,
+          "soft_f1": 0.9592,
+          "normal_episodes_false_alarm_rate": 0.0215
+        }
+      }
+    },
+    "random_forest": {
+      "artifact": "models/rf_detector_mvp.joblib",
+      "fit_seconds": 30.68,
+      "val_real_only": {
+        "n_episodes": 92,
+        "n_windows": 13778,
+        "macro_f1": 0.6424,
+        "weighted_f1": 0.9817,
+        "balanced_accuracy": 0.9703,
+        "per_class": {
+          "0": {
+            "precision": 0.9998,
+            "recall": 0.9731,
+            "f1": 0.9862,
+            "support_windows": 13365
+          },
+          "1": {
+            "precision": 0.2715,
+            "recall": 0.9762,
+            "f1": 0.4249,
+            "support_windows": 42
+          },
+          "2": {
+            "precision": 1.0,
+            "recall": 0.9493,
+            "f1": 0.974,
+            "support_windows": 138
+          },
+          "3": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support_windows": 0
+          },
+          "8": {
+            "precision": 0.7134,
+            "recall": 0.9828,
+            "f1": 0.8267,
+            "support_windows": 233
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1,
+            2,
+            3,
+            8
+          ],
+          "matrix": [
+            [
+              13005,
+              108,
+              0,
+              160,
+              92
+            ],
+            [
+              1,
+              41,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              2,
+              131,
+              4,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              3,
+              229
+            ]
+          ]
+        },
+        "early_detection": {
+          "anomaly_episodes_total": 6,
+          "anomaly_episodes_detected": 6,
+          "episode_recall": 1.0,
+          "transient_episodes_total": 6,
+          "detected_during_transient": 6,
+          "transient_early_detection_rate": 1.0,
+          "mean_lead_time_before_steady_sec": 30938.83,
+          "median_lead_time_before_steady_sec": 7590.0,
+          "mean_delay_from_onset_sec": 250.0
+        },
+        "soft_ed": {
+          "tolerance_sec": 600.0,
+          "soft_precision": 0.6667,
+          "soft_recall": 1.0,
+          "soft_f1": 0.8,
+          "normal_episodes_false_alarm_rate": 0.0349
+        }
+      },
+      "test_real_only": {
+        "n_episodes": 100,
+        "n_windows": 37065,
+        "macro_f1": 0.5542,
+        "weighted_f1": 0.9564,
+        "balanced_accuracy": 0.5288,
+        "per_class": {
+          "0": {
+            "precision": 0.9763,
+            "recall": 0.9865,
+            "f1": 0.9814,
+            "support_windows": 34553
+          },
+          "1": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support_windows": 322
+          },
+          "2": {
+            "precision": 1.0,
+            "recall": 0.6677,
+            "f1": 0.8008,
+            "support_windows": 623
+          },
+          "3": {
+            "precision": 0.0258,
+            "recall": 0.0199,
+            "f1": 0.0225,
+            "support_windows": 503
+          },
+          "8": {
+            "precision": 0.9627,
+            "recall": 0.9699,
+            "f1": 0.9663,
+            "support_windows": 1064
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1,
+            2,
+            3,
+            8
+          ],
+          "matrix": [
+            [
+              34087,
+              271,
+              0,
+              155,
+              40
+            ],
+            [
+              322,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              5,
+              416,
+              202,
+              0
+            ],
+            [
+              493,
+              0,
+              0,
+              10,
+              0
+            ],
+            [
+              12,
+              0,
+              0,
+              20,
+              1032
+            ]
+          ]
+        },
+        "early_detection": {
+          "anomaly_episodes_total": 7,
+          "anomaly_episodes_detected": 5,
+          "episode_recall": 0.7143,
+          "transient_episodes_total": 6,
+          "detected_during_transient": 4,
+          "transient_early_detection_rate": 0.6667,
+          "mean_lead_time_before_steady_sec": 153427.5,
+          "median_lead_time_before_steady_sec": 139620.0,
+          "mean_delay_from_onset_sec": 2244.0
+        },
+        "soft_ed": {
+          "tolerance_sec": 600.0,
+          "soft_precision": 0.6667,
+          "soft_recall": 0.5714,
+          "soft_f1": 0.6154,
+          "normal_episodes_false_alarm_rate": 0.0215
+        }
+      },
+      "test_mixed": {
+        "n_episodes": 142,
+        "n_windows": 62265,
+        "macro_f1": 0.9619,
+        "weighted_f1": 0.9743,
+        "balanced_accuracy": 0.949,
+        "per_class": {
+          "0": {
+            "precision": 0.9768,
+            "recall": 0.9871,
+            "f1": 0.9819,
+            "support_windows": 36048
+          },
+          "1": {
+            "precision": 0.9661,
+            "recall": 0.9658,
+            "f1": 0.9659,
+            "support_windows": 9617
+          },
+          "2": {
+            "precision": 1.0,
+            "recall": 0.8742,
+            "f1": 0.9329,
+            "support_windows": 1677
+          },
+          "3": {
+            "precision": 0.9454,
+            "recall": 0.9236,
+            "f1": 0.9343,
+            "support_windows": 7103
+          },
+          "8": {
+            "precision": 0.9946,
+            "recall": 0.9944,
+            "f1": 0.9945,
+            "support_windows": 7820
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            0,
+            1,
+            2,
+            3,
+            8
+          ],
+          "matrix": [
+            [
+              35582,
+              271,
+              0,
+              155,
+              40
+            ],
+            [
+              329,
+              9288,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              5,
+              1466,
+              204,
+              2
+            ],
+            [
+              493,
+              50,
+              0,
+              6560,
+              0
+            ],
+            [
+              24,
+              0,
+              0,
+              20,
+              7776
+            ]
+          ]
+        },
+        "early_detection": {
+          "anomaly_episodes_total": 49,
+          "anomaly_episodes_detected": 47,
+          "episode_recall": 0.9592,
+          "transient_episodes_total": 37,
+          "detected_during_transient": 35,
+          "transient_early_detection_rate": 0.9459,
+          "mean_lead_time_before_steady_sec": 43792.26,
+          "median_lead_time_before_steady_sec": 19170.0,
+          "mean_delay_from_onset_sec": 270.0
+        },
+        "soft_ed": {
+          "tolerance_sec": 600.0,
+          "soft_precision": 0.9583,
+          "soft_recall": 0.9388,
+          "soft_f1": 0.9485,
+          "normal_episodes_false_alarm_rate": 0.0215
+        }
+      }
+    }
+  },
+  "treeshap_physical_audit_top_features_by_class": {
+    "1": [
+      {
+        "sensor_or_feature": "T-TPT:z_anchor",
+        "weighted_rank_score": 20
+      },
+      {
+        "sensor_or_feature": "T-TPT:rel_anchor",
+        "weighted_rank_score": 16
+      },
+      {
+        "sensor_or_feature": "P-PDG:dp-wellbore__z_anchor",
+        "weighted_rank_score": 12
+      },
+      {
+        "sensor_or_feature": "T-TPT:rel_p2p_win",
+        "weighted_rank_score": 10
+      },
+      {
+        "sensor_or_feature": "P-TPT:z_anchor",
+        "weighted_rank_score": 5
+      },
+      {
+        "sensor_or_feature": "P-TPT:rel_slope_win",
+        "weighted_rank_score": 4
+      }
+    ],
+    "2": [
+      {
+        "sensor_or_feature": "P-TPT:rel_anchor",
+        "weighted_rank_score": 60
+      },
+      {
+        "sensor_or_feature": "P-TPT:dp-flowline__rel_anchor",
+        "weighted_rank_score": 42
+      },
+      {
+        "sensor_or_feature": "P-TPT:z_anchor",
+        "weighted_rank_score": 22
+      },
+      {
+        "sensor_or_feature": "T-TPT:rel_anchor",
+        "weighted_rank_score": 21
+      },
+      {
+        "sensor_or_feature": "T-TPT:rel_delta_win",
+        "weighted_rank_score": 17
+      },
+      {
+        "sensor_or_feature": "P-TPT:dp-flowline__rel_delta_win",
+        "weighted_rank_score": 9
+      }
+    ],
+    "3": [
+      {
+        "sensor_or_feature": "P-TPT:slope_flips_30m",
+        "weighted_rank_score": 17
+      },
+      {
+        "sensor_or_feature": "P-TPT:rel_p2p_30m",
+        "weighted_rank_score": 17
+      },
+      {
+        "sensor_or_feature": "P-TPT:dp-flowline__rel_p2p_30m",
+        "weighted_rank_score": 13
+      },
+      {
+        "sensor_or_feature": "T-TPT:rel_delta_15m",
+        "weighted_rank_score": 7
+      },
+      {
+        "sensor_or_feature": "T-TPT:rel_p2p_30m",
+        "weighted_rank_score": 6
+      },
+      {
+        "sensor_or_feature": "P-MON-CKP:z_anchor",
+        "weighted_rank_score": 5
+      }
+    ],
+    "8": [
+      {
+        "sensor_or_feature": "QGL:z_anchor",
+        "weighted_rank_score": 50
+      },
+      {
+        "sensor_or_feature": "P-JUS-CKGL:z_anchor",
+        "weighted_rank_score": 32
+      },
+      {
+        "sensor_or_feature": "QGL:rel_anchor",
+        "weighted_rank_score": 18
+      },
+      {
+        "sensor_or_feature": "P-JUS-CKGL:rel_anchor",
+        "weighted_rank_score": 14
+      },
+      {
+        "sensor_or_feature": "P-MON-CKP:rel_anchor",
+        "weighted_rank_score": 12
+      },
+      {
+        "sensor_or_feature": "T-MON-CKP:t-ckp__z_anchor",
+        "weighted_rank_score": 9
+      }
+    ]
+  }
+}
