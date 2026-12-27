@@ -1,5 +1,12 @@
-"""Camada 2 — Limpeza Valve-Aware, Extração Multiescala, LightGBM/XGBoost/RF e TreeSHAP."""
+"""Camada 2 — Limpeza Valve-Aware, Extração Multiescala, LightGBM/XGBoost/RF, TreeSHAP e ISA-18.2."""
 
+from well_copilot.detection.alarm_gate import (
+    OPEN_WORLD_CLASS_CODE,
+    OPEN_WORLD_EVENT_KEY,
+    AlarmGateDecision,
+    DetectionPipeline,
+    ISA182AlarmGate,
+)
 from well_copilot.detection.classifier import (
     ModelBackend,
     WellAnomalyClassifier,
@@ -25,8 +32,13 @@ __all__ = [
     "BASE_PHYSICAL_CHANNELS",
     "CORE_CONTINUOUS_SENSORS",
     "FEATURE_NAMES",
+    "OPEN_WORLD_CLASS_CODE",
+    "OPEN_WORLD_EVENT_KEY",
+    "AlarmGateDecision",
     "CausalFeatureExtractor",
+    "DetectionPipeline",
     "EpisodeFeatureTable",
+    "ISA182AlarmGate",
     "ModelBackend",
     "TreeSHAPExplainer",
     "WellAnomalyClassifier",
